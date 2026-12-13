@@ -2,7 +2,7 @@ export const WORLD = { width: 1100, height: 760, netLeft: 390, netRight: 710, ne
 export type Phase = "lobby" | "playing" | "paused" | "round" | "won";
 export type Difficulty = "rookie" | "allstar";
 export type ShotResult = "goal" | "save" | "post";
-export interface Flight { fromX: number; fromY: number; toX: number; toY: number; progress: number; power: number; result: ShotResult | null }
+export interface Flight { star: boolean; fromX: number; fromY: number; toX: number; toY: number; progress: number; power: number; result: ShotResult | null }
 export interface ArenaFrame {
   time: number;
   phase: Phase;

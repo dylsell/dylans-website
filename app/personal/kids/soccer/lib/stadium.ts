@@ -1,4 +1,4 @@
-import { getBallPosition, getSaveRadius, WORLD, type GameState } from "./game";
+import {goldGloves, getBallPosition, getSaveRadius, WORLD, type GameState } from "./game";
 
 type Context = CanvasRenderingContext2D;
 type Point = readonly [number, number];
@@ -300,21 +300,18 @@ function drawBall(ctx: Context, x: number, y: number, radius: number, rotation: 
 
 function drawCue(ctx: Context, game: GameState, time: number, reducedMotion: boolean) {
   if (game.phase !== "playing" || game.stage === "result" || game.difficulty !== "rookie") return;
-  const firstShot = game.shotIndex === 0;
-  const progress = getBallPosition(game).progress;
-  if (!firstShot && (game.stage !== "flight" || progress < 0.16)) return;
-  const pulse = reducedMotion ? 0 : Math.sin(time * 5) * 2;
+  const {targetX:x,targetY:y}=game;
+  const reached=Math.hypot(x-game.keeperX,y-game.keeperY)<=getSaveRadius(game);
+  const r=reached?52:49+(reducedMotion?0:Math.sin(time*6)*5);
   ctx.save();
-  ctx.globalAlpha = firstShot ? 0.8 : 0.48;
-  ellipse(ctx, game.targetX, game.targetY, 24 + pulse, 24 + pulse, "rgba(238,255,213,.14)");
-  ctx.beginPath();
-  ctx.arc(game.targetX, game.targetY, 24 + pulse, 0, TAU);
-  ctx.setLineDash([5, 5]);
-  ctx.strokeStyle = "#f9ffdc";
-  ctx.lineWidth = firstShot ? 2.5 : 1.8;
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ellipse(ctx, game.targetX, game.targetY, 3, 3, "#fbffdf");
+  ctx.strokeStyle="#24205e";
+  ctx.lineWidth=13;
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();
+  ctx.fillStyle=reached?"#43ff9555":"#ffdf2655";ctx.fill();
+  ctx.lineWidth=8;ctx.strokeStyle=reached?"#6aff9f":"#ffdf25";ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,r+10,-Math.PI/2,TAU*(1-getBallPosition(game).progress)-Math.PI/2);
+  ctx.lineWidth=4;ctx.strokeStyle="white";ctx.stroke();
+  if(!reached)star(ctx,x,y,23,"#ffe21e");
   ctx.restore();
 }
 
@@ -347,15 +344,15 @@ function drawGlove(ctx: Context, x: number, y: number, side: number, closed: num
   ctx.lineTo(24, 8);
   ctx.quadraticCurveTo(20, 18, 10, 19);
   ctx.closePath();
-  ctx.fillStyle = "#fff9df";
+  ctx.fillStyle = "#ffb535";
   ctx.fill();
   ctx.strokeStyle = "#19415a";
   ctx.lineWidth = 2;
   ctx.stroke();
-  polygon(ctx, [[-19, -9], [13, -10], [21, 4], [12, 13], [-13, 10]], "#2d71a9");
+  polygon(ctx, [[-19, -9], [13, -10], [21, 4], [12, 13], [-13, 10]], "#ff7118");
   line(ctx, [[-14, -3], [10, -3]], "#a8d4dc", 2);
   line(ctx, [[-13, 2], [13, 2]], "#a8d4dc", 2);
-  star(ctx, 0, 5, 4, "#fff9df");
+  star(ctx, 0, 5, 4, "#ffb535");
   for (const fx of [-18, -8, 3, 13]) line(ctx, [[fx, -20], [fx + 1, -14]], "#9fb7ae", 1.4);
   ctx.restore();
 }
@@ -372,6 +369,15 @@ function drawKeeper(ctx: Context, game: GameState) {
   ctx.strokeStyle = saved ? "rgba(242,255,204,.85)" : "rgba(242,255,224,.35)";
   ctx.lineWidth = saved ? 3 : 1.5;
   ctx.stroke();
+  if(goldGloves(game)){
+    ctx.translate(game.keeperX,game.keeperY);
+    ctx.scale(1.45,1.45);ctx.translate(-game.keeperX,-game.keeperY);
+    ctx.shadowColor="#ffbb00";ctx.shadowBlur=16;
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8;
+      star(ctx,game.keeperX+70*Math.cos(a),game.keeperY+60*Math.sin(a),8,"#ffe64d");
+    }
+  }
   const spread = saved ? 28 : 36;
   drawGlove(ctx, game.keeperX - spread, game.keeperY + 4, 1, close);
   drawGlove(ctx, game.keeperX + spread, game.keeperY + 4, -1, close);
@@ -434,6 +440,13 @@ export function createStadiumRenderer() {
     if (!caught) {
       const shadowY = Math.max(ball.y + 8, 338 + ball.progress * 213);
       ellipse(ctx, ball.x + 3, shadowY, 10 + ball.progress * 22, 3 + ball.progress * 4, "rgba(13,51,34,.18)");
+    }
+    if(!reducedMotion && game.stage==="flight"){
+      for(let i=1;i<=8;i++){
+        const tail=getBallPosition({...game,elapsed:game.elapsed-i*.032});
+        const radius=8*tail.scale*(1-i/10);
+        ellipse(ctx,tail.x,tail.y,radius,radius,"#ffde5260");
+      }
     }
     if (ball.progress < 0.8) drawBall(ctx, ballX, ballY, 9 * ball.scale, rotation);
     drawKeeper(ctx, game);

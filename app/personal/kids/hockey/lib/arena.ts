@@ -556,6 +556,13 @@ function drawFlight(ctx: Context, frame: ArenaFrame) {
     }
     ctx.restore();
   }
+  if(flight.star && !flight.result){
+    ctx.save();
+    ctx.shadowColor="#ffd322";ctx.shadowBlur=20;
+    line(ctx,[[flight.fromX,flight.fromY],[x,y]],"#ff922b",10);
+    line(ctx,[[flight.fromX,flight.fromY],[x,y]],"#fff5a1",5);
+    ctx.restore();
+  }
   drawPuck(ctx, x, y, radius, 1);
 }
 

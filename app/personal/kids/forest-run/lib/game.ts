@@ -63,6 +63,7 @@ export interface GameState {
   grounded: boolean;
   spin: number;
   shield: number;
+  magnet: number;
   invulnerable: number;
   speed: number;
   region: number;
@@ -115,6 +116,7 @@ export function createGame(
     grounded: true,
     spin: 0,
     shield: 0,
+    magnet: 0,
     invulnerable: 0,
     speed,
     region: 0,
@@ -226,8 +228,16 @@ function reachesPickup(game: GameState, pickup: Pickup): boolean {
   return Math.hypot(pickup.x - nearestX, pickup.y - nearestY) <= reach;
 }
 
+/** Slow the trail only while the next single jump would clear the log. */
+export function jumpWindow(game:GameState) {
+  if(game.difficulty!=="explorer" || !game.grounded || game.shield>0) return;
+  return game.obstacles.find(o=>!o.passed && o.x-WORLD.playerX>44 && o.x-WORLD.playerX<game.speed*.42);
+}
+
 function simulate(game: GameState, dt: number, events: GameEvent[]) {
+  if(jumpWindow(game)) dt *= game.hearts===1 ? .16 : .32;
   game.elapsed += dt;
+  game.magnet=Math.max(0,game.magnet-dt);
   game.spin = Math.max(0, game.spin - dt);
   game.shield = Math.max(0, game.shield - dt);
   game.invulnerable = Math.max(0, game.invulnerable - dt);
@@ -254,7 +264,12 @@ function simulate(game: GameState, dt: number, events: GameEvent[]) {
   }
 
   for (const obstacle of game.obstacles) obstacle.x -= movement;
-  for (const pickup of game.pickups) pickup.x -= movement;
+  for (const pickup of game.pickups) {
+    pickup.x-=movement;
+    if(game.magnet>0 && pickup.kind==="star" && Math.abs(pickup.x-WORLD.playerX)<175){
+      pickup.y+=(game.y-45-pickup.y)*Math.min(1,dt*11);
+    }
+  }
 
   game.pickups = game.pickups.filter((pickup) => {
     if (reachesPickup(game, pickup)) {
@@ -263,6 +278,7 @@ function simulate(game: GameState, dt: number, events: GameEvent[]) {
         events.push({ type: "shield", x: pickup.x, y: pickup.y });
       } else {
         game.stars++;
+        if(game.stars%5===0) game.magnet=2.4;
         game.combo++;
         game.bestCombo = Math.max(game.bestCombo, game.combo);
         const bonus = 25 + (game.combo % 5 === 0 ? 25 : 0);

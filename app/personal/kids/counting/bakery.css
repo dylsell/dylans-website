@@ -1,0 +1,195 @@
+.arcade .counting {
+  background-size: cover;
+  --size: min(14cqw, 19cqh);
+  & .order {
+    position: absolute;
+    top: 2%;
+    gap: 1.1cqw;
+    min-height: auto;
+    padding: 1cqh 2.5cqw;
+  }
+  & .order b,
+  & .plate b {
+    font: clamp(28px, 10cqmin, 76px)/1 var(--title);
+    color: #6332bd;
+  }
+  & .slot {
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    border: 3px dashed #a88971;
+    background: #f7e8d2;
+  }
+  & .slot:not(.filled) .cookie {
+    visibility: hidden;
+  }
+  & .slot.filled {
+    border: 0;
+  }
+  & .cookie {
+    display: block;
+    width: 1em;
+    height: 1em;
+    border-radius: 100%;
+    background:
+      radial-gradient(circle at 25% 38%, #88421b 4%, #562715 7%, transparent 8%),
+      radial-gradient(circle at 52% 18%, #8e4921 4%, #632b12 7%, transparent 8%),
+      radial-gradient(circle at 69% 62%, #753615 4%, #4a1e0c 9%, transparent 10%),
+      radial-gradient(circle at 32% 72%, #ac5725 3%, #632b12 7%, transparent 8%),
+      radial-gradient(circle at 51% 45%, #7e3619 2%, #5b2914 4%, transparent 5%),
+      radial-gradient(circle at 80% 30%, #803d19 2%, #57210b 4%, transparent 5%),
+      radial-gradient(circle at 39% 35%, #ffe89a, #efa344 60%, #c66521 83%);
+    box-shadow:
+      inset 0 0.04em 0.035em #fff2b8,
+      inset 0 -0.05em 0.09em #aa411489,
+      0 0.06em #823714,
+      0 0.09em 0.08em #7932176b;
+  }
+  & .order {
+    font-size: min(9.5cqw, 8cqh);
+  }
+  & .baker {
+    position: absolute;
+    bottom: 29%;
+    height: min(50cqh, 64cqw);
+    width: 100%;
+    animation: sniff 2s infinite alternate ease-in-out;
+    transform-origin: bottom;
+  }
+  & .munch {
+    height: 100%;
+    margin: auto;
+    filter: drop-shadow(0 6px 3px #6a270851);
+  }
+  & .eyes {
+    animation: blink 4.2s infinite;
+    transform-origin: 0 5px;
+  }
+  & .mouth {
+    transform-origin: 160px 188px;
+  }
+  & .bite .mouth {
+    animation: chomp 0.42s ease-in-out;
+  }
+  & .happy:not(.bite) {
+    animation: delight 0.42s ease-in-out alternate infinite;
+  }
+  & .snacks {
+    position: absolute;
+    top: 71%;
+    width: 100%;
+    height: 26%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: min(3cqw, 4cqh);
+    animation: arcIn 0.25s;
+  }
+  & .treat,
+  & .flying {
+    font-size: var(--size);
+    border-radius: 100%;
+  }
+  & .treat:nth-child(odd) {
+    rotate: 25deg;
+  }
+  & .treat:disabled {
+    visibility: hidden;
+  }
+  & .treat:enabled:hover {
+    transform: translateY(-8%) scale(1.06);
+  }
+  & .plate {
+    background: #f8f3ea;
+    box-shadow:
+      inset 0 0 0 5px #67cfff,
+      0 6px #5b89ae,
+      0 12px 14px #71300977;
+    border: 5px solid white;
+    border-radius: 30%;
+    width: min(29cqw, 39cqh);
+    height: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 0.09em;
+    font-size: min(6cqw, 9cqh);
+  }
+  & .plate .cookie {
+    pointer-events: none;
+  }
+  & .flying {
+    pointer-events: none;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    animation: feed 0.4s ease-in forwards;
+  }
+  & .yum {
+    position: absolute;
+    top: 31%;
+    right: 10%;
+    font: 10cqmin var(--title);
+    transform: rotate(14deg);
+    text-shadow: 0 0.06em #bb3b03;
+    -webkit-text-stroke: 0.1em #ac3c08;
+    paint-order: stroke fill;
+    color: #fff762;
+  }
+  @container (aspect-ratio < 1) {
+    background-size: auto 100%;
+    & .baker {
+      bottom: 31%;
+      height: min(47cqh, 77cqw);
+    }
+    & .order {
+      top: 9%;
+    }
+    & .snacks {
+      top: 68%;
+    }
+    & .plate {
+      height: 75%;
+      border-width: 3px;
+    }
+    & .yum {
+      right: 3%;
+      top: 24%;
+    }
+  }
+}
+@keyframes feed {
+  to {
+    left: 50%;
+    top: 59%;
+    transform: translate(-50%, -50%) rotate(240deg) scale(0.25);
+  }
+}
+@keyframes sniff {
+  to {
+    transform: scaleY(0.975) rotate(1.5deg);
+  }
+}
+@keyframes chomp {
+  55% {
+    transform: scale(1.1, 1.25);
+  }
+  95% {
+    transform: scale(1, 0.15);
+  }
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.04);
+  }
+}
+@keyframes delight {
+  to {
+    transform: translateY(-6%) rotate(3deg);
+  }
+}

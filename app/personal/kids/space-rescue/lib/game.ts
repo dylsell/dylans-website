@@ -17,7 +17,7 @@ export const LEVELS = [
 export type Difficulty = "cadet" | "ace";
 export type Phase = "ready" | "playing" | "paused" | "rescued" | "lost" | "won";
 export type Stage = "wave" | "boss";
-export type GameEvent = { type: "shoot" | "alien" | "hit" | "boss" | "upgrade" | "rescue" | "win" | "lose"; level?: number; value?: number };
+export type GameEvent = { type: "shoot" | "alien" | "hit" | "boss" | "upgrade" | "rescue" | "win" | "lose" | "star"; level?: number; value?: number };
 
 export interface Alien {
   id: number;
@@ -98,6 +98,10 @@ export interface GameState {
   rescued: string[];
   weaponTier: number;
   upgradeFlash: number;
+  energy:number;
+  boost:number;
+  nextStar:number;
+  stars:{x:number;y:number}[];
   aliens: Alien[];
   shotsPlayer: Shot[];
   shotsEnemy: Shot[];
@@ -152,6 +156,10 @@ function saveCheckpoint(game: GameState) {
 
 function prepareLevel(game: GameState) {
   game.wave = 0;
+  game.boost=0;
+  game.energy=0;
+  game.nextStar=game.elapsed+1.6;
+  game.stars=[];
   game.lives = 5;
   game.playerX = game.targetX = WORLD.width / 2;
   game.invulnerable = 0;
@@ -175,6 +183,7 @@ export function createGame(difficulty: Difficulty = "cadet", seed = Math.random(
     elapsed: 0, stageTime: 0, playerX: 480, targetX: 480, lives: 5,
     invulnerable: 0, shield: 2, score: 0, kills: 0, shots: 0,
     rescued: LEVELS.slice(0, level).map((mission) => mission.rescue),
+    stars:[],energy:0,boost:0,nextStar:0,
     weaponTier: level + 1, upgradeFlash: 0, aliens: [], shotsPlayer: [], shotsEnemy: [],
     boss: null, effects: [], accumulator: 0, fireTime: 0, enemyFireTime: 0,
     formationDirection: 1, transitionTime: 0,
@@ -220,11 +229,19 @@ function addEffect(game: GameState, x: number, y: number, kind: Effect["kind"], 
 
 function shoot(game: GameState, events: GameEvent[]) {
   const tier = game.weaponTier;
+  // Help young pilots line up the last few moving aliens.
+  let drift=0;
+  if(game.difficulty==="cadet" && game.aliens.length>0 && game.aliens.length<=4){
+    const nearest=game.aliens.reduce((a,b)=>Math.abs(a.x-game.playerX)<Math.abs(b.x-game.playerX)?a:b);
+    const travel=(WORLD.shipY-28-nearest.y)/650;
+    const gap=nearest.x-game.playerX;
+    if(Math.abs(gap)<165)drift=gap/travel+game.formationDirection*(34+game.level*7+game.wave*4);
+  }
   const offsets = tier === 1 ? [0] : tier === 2 ? [-12, 12] : [-20, 0, 20];
   for (const offset of offsets) {
     game.shotsPlayer.push({
       id: game.nextId++, x: game.playerX + offset, y: WORLD.shipY - 28,
-      vx: tier >= 3 ? offset * 3.6 : offset * 1.4, vy: -650,
+      vx: drift+(tier >= 3 ? offset * 3.6 : offset * 1.4), vy: -650,
       radius: tier >= 3 ? 7 : 6,
       damage: tier === 4 && offset === 0 ? 2 : 1,
       kind: tier < 3 ? "soccer" : tier === 3 ? "baseball" : "star",
@@ -431,6 +448,32 @@ function updateShots(game: GameState, dt: number, oldPlayerX: number, events: Ga
   game.shotsEnemy = survivingEnemy;
 }
 
+function collectStars(game:GameState,dt:number,events:GameEvent[]){
+  game.boost=Math.max(0,game.boost-dt);
+  if(game.elapsed>=game.nextStar){
+    const side=game.playerX>480?-1:1;
+    game.stars.push({x:game.playerX+side*(95+(game.shots%4)*38),y:70});
+    game.nextStar=game.elapsed+3.4;
+  }
+  game.stars=game.stars.filter(star=>{
+    star.y+=165*dt;
+    if(Math.hypot(game.playerX-star.x,WORLD.shipY-star.y) < (game.difficulty==="cadet"?82:56)){
+      addEffect(game,star.x,star.y,"upgrade",.55);
+      game.score+=50;
+      game.energy++;
+      events.push({type:"star",value:game.energy});
+      if(game.energy===3){
+        game.energy=0;
+        game.boost=game.shield=5;
+        game.lives=Math.min(5,game.lives+1);
+        game.shotsEnemy=[];
+      }
+      return false;
+    }
+    return star.y<WORLD.controlTop;
+  });
+}
+
 function simulate(game: GameState, dt: number, events: GameEvent[]) {
   game.elapsed += dt;
   game.stageTime += dt;
@@ -442,6 +485,7 @@ function simulate(game: GameState, dt: number, events: GameEvent[]) {
   const oldPlayerX = game.playerX;
   game.playerX += clamp(game.targetX - game.playerX, -920 * dt, 920 * dt);
 
+  collectStars(game,dt,events);
   if (game.transitionTime > 0) {
     game.transitionTime -= dt;
     if (game.transitionTime <= 0) {
@@ -455,7 +499,7 @@ function simulate(game: GameState, dt: number, events: GameEvent[]) {
   }
 
   game.fireTime += dt;
-  const interval = 0.24 - (game.weaponTier - 1) * 0.02;
+  const interval = game.boost>0 ? .12 : 0.24 - (game.weaponTier - 1) * 0.02;
   if (game.fireTime >= interval) {
     game.fireTime -= interval;
     if (game.shotsPlayer.length < 90) shoot(game, events);

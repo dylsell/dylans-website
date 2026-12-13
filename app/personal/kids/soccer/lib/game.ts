@@ -46,8 +46,18 @@ export interface GameState {
 export const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
+export function direction(game:GameState){
+  const side=game.targetX<365?"left":game.targetX>595?"right":"middle";
+  const height=game.targetY<230?"High":game.targetY>345?"Low":"";
+  return (height+" "+side).trim();
+}
+
+export function goldGloves(game:GameState){
+  return game.streak>0 && game.streak%3===0 && game.stage!=="result";
+}
 export function getSaveRadius(game: GameState): number {
-  return game.difficulty === "rookie" ? 85 : 65;
+  if(goldGloves(game))return game.difficulty==="rookie"?145:108;
+  return game.difficulty === "rookie" ? 100 : 65;
 }
 
 function prepareShot(game: GameState) {
@@ -56,8 +66,8 @@ function prepareShot(game: GameState) {
   game.elapsed = 0;
   game.targetX = target.x;
   game.targetY = target.y;
-  game.windupDuration = game.difficulty === "rookie" ? 1.1 : 0.95;
-  game.flightDuration = (game.difficulty === "rookie" ? 1.68 : 1.22) - game.shotIndex * 0.02;
+  game.windupDuration = game.difficulty === "rookie" ? 1.35 : 0.95;
+  game.flightDuration = (game.difficulty === "rookie" ? 1.95 : 1.22) - game.shotIndex * 0.02;
   game.lastResult = null;
   game.lastReaction = null;
   game.reactionAt = null;
