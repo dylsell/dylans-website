@@ -291,6 +291,9 @@ export function Result({
   }, []);
   return (
     <div className="curtain" role="dialog" aria-modal="true" aria-label={title}>
+      <Link className="orb returnHome" href={home} aria-label="Back to all games">
+        <Icon name="home" />
+      </Link>
       {celebrate && <Burst />}
       <div className="resultPanel">
         {bits !== undefined && <Rating bits={bits} />}

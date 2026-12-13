@@ -3,8 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { gameIds, games, home, readStars, starCount, type Stars } from "./_arcade/catalog";
+import { gameIds, games, home, maxStars, readStars, starCount, type Stars } from "./_arcade/catalog";
 import { Icon, Star, Rating, SoundButton } from "./_arcade/ui";
+import { Picnic } from "./_arcade/picnic";
 import { useSound } from "./_arcade/sound";
 
 const tabs = ["All", "Adventure", "Sports", "Learning"] as const;
@@ -31,7 +32,7 @@ export default function KidsHub() {
         e.altKey ||
         e.metaKey ||
         e.ctrlKey ||
-        book.current?.open
+        document.querySelector("dialog[open]")
       )
         return;
       e.preventDefault();
@@ -57,13 +58,16 @@ export default function KidsHub() {
         ))}
       </div>
       <header className="bar">
-        <Link href="/personal" aria-label="Back to personal" className="orb">
-          <Icon name="back" size={26} />
-        </Link>
+        <div className="tools">
+          <Link href="/personal" aria-label="Back to personal" className="orb">
+            <Icon name="back" size={26} />
+          </Link>
+          <Picnic stars={stars} sound={sound} />
+        </div>
         <div className="tools">
           <button
             className="orb starBook"
-            aria-label={"My stars, " + total + " of 24"}
+            aria-label={"My stars, " + total + " of " + maxStars}
             onClick={() => {
               sound.chime(5, 7, 8);
               book.current?.showModal();
@@ -76,13 +80,35 @@ export default function KidsHub() {
         </div>
       </header>
       <section className="selection">
-        <h1 className="logo">
-          <Star />
-          <span>
-            Bradley’s <b>Arcade</b>
-          </span>
-          <Star />
-        </h1>
+        <div className="masthead">
+          <button
+            className="buddy"
+            aria-label="Hello, Bradley!"
+            onClick={() => {
+              sound.chime(3, 5, 7, 8);
+              sound.speak("Hi Bradley! Which game should we play today?");
+            }}
+          >
+            <Image unoptimized priority src="/arcade/bradley.webp" alt="" width={108} height={108} />
+            <Star />
+          </button>
+          <h1 className="logo">
+            <span>
+              Bradley’s <b>Arcade</b>
+            </span>
+          </h1>
+          <button
+            className="buddy"
+            aria-label="Say hi to Nelly"
+            onClick={() => {
+              sound.chime(7, 5, 8);
+              sound.speak("Woof, woof! It’s Nelly! Let’s go play mini golf!");
+            }}
+          >
+            <Image unoptimized priority src="/arcade/nelly.webp" alt="" width={108} height={108} />
+            <Star />
+          </button>
+        </div>
         <nav className="filters" aria-label="Game types">
           {tabs.map((tab) => (
             <button
@@ -99,11 +125,13 @@ export default function KidsHub() {
           ))}
         </nav>
         <div
-          className="shelf"
+          className={"shelf" + (filter === "All" ? " allGames" : "")}
           onKeyDown={(event) => {
             const shelf = event.currentTarget;
             const cards = Array.from(shelf.querySelectorAll("a"));
             const columns = getComputedStyle(shelf).gridTemplateColumns.split(" ").length;
+            const index = cards.indexOf(event.target as HTMLAnchorElement);
+            const featured = columns === 2 && filter === "All";
             const shift = (
               { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -columns, ArrowDown: columns } as Record<
                 string,
@@ -112,7 +140,13 @@ export default function KidsHub() {
             )[event.key];
             if (shift) {
               event.preventDefault();
-              cards[cards.indexOf(event.target as HTMLAnchorElement) + shift]?.focus();
+              const next =
+                featured && event.key === "ArrowDown" && index === 0
+                  ? 1
+                  : featured && event.key === "ArrowUp" && index === 1
+                    ? 0
+                    : index + shift;
+              cards[next]?.focus();
             }
           }}
         >
@@ -165,7 +199,7 @@ export default function KidsHub() {
             <h2>My stars</h2>
             <span>
               <Star />
-              {total} / 24
+              {total} / {maxStars}
             </span>
             <button className="orb" aria-label="Close" onClick={() => book.current?.close()}>
               <Icon name="close" />

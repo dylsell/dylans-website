@@ -10,7 +10,7 @@ export const WORLD = {
 export const TOTAL_DISTANCE = 450;
 export const PIXELS_PER_METER = 32;
 export const REGIONS = [
-  { name: "Pinewood Trail", start: 0 },
+  { name: "Bradley’s Tree Farm", start: 0 },
   { name: "Firefly Creek", start: 150 },
   { name: "Starlight Summit", start: 300 },
 ] as const;

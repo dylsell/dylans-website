@@ -1,3 +1,6 @@
+import { shuffled } from "../_arcade/shuffle";
+
+export const playerName = "BRADLEY";
 export const pictures: Record<string, [string, string]> = {
   A: ["Apple", "🍎"],
   B: ["Bradley", ""],
@@ -5,16 +8,16 @@ export const pictures: Record<string, [string, string]> = {
   D: ["Dog", "🐶"],
   E: ["Egg", "🥚"],
   F: ["Fish", "🐟"],
-  G: ["Goat", "🐐"],
+  G: ["Golf", "⛳"],
   H: ["Hat", "🎩"],
   I: ["Insect", "🐛"],
   J: ["Jellyfish", "🪼"],
   K: ["Kite", "🪁"],
   L: ["Lion", "🦁"],
   M: ["Moon", "🌙"],
-  N: ["Nelly", "🐶"],
+  N: ["Nelly", ""],
   O: ["Octopus", "🐙"],
-  P: ["Pig", "🐷"],
+  P: ["Pizza", "🍕"],
   Q: ["Queen", "👑"],
   R: ["Rabbit", "🐰"],
   S: ["Sun", "☀️"],
@@ -88,4 +91,11 @@ export function explorePhrase(letter: string) {
     letter +
     " too!"
   );
+}
+
+export function spellName() {
+  return Array.from(playerName, (target, i) => {
+    const others = shuffled([...playerName].filter((l) => l !== target)).slice(0, i < 3 ? 1 : 2);
+    return { target, options: shuffled([target, ...others]) };
+  });
 }

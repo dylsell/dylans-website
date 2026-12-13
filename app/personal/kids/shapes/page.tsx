@@ -1,8 +1,9 @@
 "use client";
+import Image from "next/image";
 import { useId, useState } from "react";
-import { Choice, Icon } from "../_arcade/ui";
+import { Choice, Icon, Star } from "../_arcade/ui";
 import { useGoals } from "../_arcade/action";
-import { Playground, Pop, Progress, shuffled, useDelay, useRound } from "../_arcade/play";
+import { Playground, Pop, shuffled, useDelay, useRound } from "../_arcade/play";
 import { forms, inks, makeBalloons, type Shape, type Color, type Balloon, type Mode } from "./balloons";
 import "./sky.css";
 
@@ -68,7 +69,8 @@ export default function ShapePop() {
   const { sound, playing } = round;
   const [mode, setMode] = useState<Mode>("shapes");
   const [question, setQuestion] = useState<ReturnType<typeof challenge>>();
-  const [score, setScore] = useState(0);
+  const [prizes, setPrizes] = useState<Balloon[]>([]);
+  const score = prizes.length;
   const [wrong, setWrong] = useState<Balloon>();
   const [solved, setSolved] = useState(false);
   const [hint, setHint] = useState(false);
@@ -83,7 +85,7 @@ export default function ShapePop() {
   }
   function start() {
     round.begin();
-    setScore(0);
+    setPrizes([]);
     next();
   }
   function pop(item: Balloon) {
@@ -96,21 +98,39 @@ export default function ShapePop() {
       return;
     }
     setSolved(true);
-    setScore(score + 1);
+    setPrizes([...prizes, item]);
     sound.chime(4 + (score % 4), 8, 10);
     sound.speak(question.name + "!");
   }
   useDelay(playing && solved ? 1250 : null, () =>
-    score === 8 ? round.finish("Eight balloons! You did it!") : next(),
+    score === 8 ? round.finish("Eight balloons! Roar! It’s Monster Bradley!") : next(),
   );
   useDelay(playing && !solved && !hint ? 6500 : null, () => setHint(true));
   return (
     <Playground
       round={round}
-      score={<Progress n={score} total={8} />}
+      score={
+        <span className="costumeTrail" aria-label={score + " of 8 balloons"}>
+          {Array.from({ length: 8 }, (_, i) =>
+            prizes[i] ? <Friend key={i} item={prizes[i]} small /> : <Star key={i} lit={false} />,
+          )}
+          <Image unoptimized src="/arcade/monster.webp" width={56} height={56} alt="Monster Bradley" />
+        </span>
+      }
       start={start}
       result="Pop star!"
-      detail="Eight balloons popped!"
+      detail={
+        <div className="monsterPrize">
+          <Image
+            unoptimized
+            src="/arcade/monster.webp"
+            width={185}
+            height={185}
+            alt="Bradley in a green monster hood"
+          />
+          <span>Monster Bradley!</span>
+        </div>
+      }
       bits={bits}
       options={
         <Choice<Mode>

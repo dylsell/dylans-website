@@ -143,7 +143,7 @@ body:has(.arcade)::after {
   & .logo {
     gap: 0.27em;
     position: relative;
-    font: clamp(54px, min(6.3vw, 10.2vh), 96px)/1.06 var(--title);
+    font: 1em/1.06 var(--title);
     letter-spacing: -0.025em;
     text-shadow:
       0 0.055em #b9deff,
@@ -167,15 +167,6 @@ body:has(.arcade)::after {
     paint-order: stroke fill;
     white-space: nowrap;
   }
-  & .logo svg {
-    width: 0.56em;
-    height: 0.56em;
-    transform: rotate(-17deg);
-    filter: drop-shadow(0 4px 0 #b94715) drop-shadow(0 0 10px #ffaf2655);
-  }
-  & .logo svg:last-child {
-    transform: rotate(17deg);
-  }
   & .filters {
     gap: 12px;
     margin: clamp(25px, 4vh, 42px) auto clamp(24px, 4.1vh, 46px);
@@ -197,7 +188,7 @@ body:has(.arcade)::after {
   }
   & .shelf {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(26px, 3.7vh, 38px) clamp(16px, 1.65vw, 28px);
   }
   & .cover {
@@ -298,6 +289,14 @@ body:has(.arcade)::after {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
     margin-top: 20px;
+  }
+  @media (min-width: 1060px) {
+    & .book:not(.picnic) {
+      max-width: min(96vw, 1160px);
+    }
+    & .stamps {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
   & .stamps a {
     display: flex;
@@ -451,6 +450,18 @@ body:has(.arcade)::after {
     z-index: 3;
     overflow: auto;
   }
+  & .returnHome {
+    position: absolute;
+    top: 12px;
+    left: max(3vw, (100vw - 1340px)/2);
+    z-index: 2;
+  }
+  @media (max-height: 540px) {
+    & .returnHome {
+      top: 5px;
+      left: 8px;
+    }
+  }
   & .resultPanel {
     display: flex;
     flex-direction: column;
@@ -535,10 +546,6 @@ body:has(.arcade)::after {
     }
     & .coverArt {
       border-radius: 16px 16px 5px 5px;
-    }
-    & .logo {
-      font-size: 9vw;
-      gap: 0.15em;
     }
     & .filters {
       gap: 6px;
@@ -698,6 +705,146 @@ body:has(.arcade)::after {
     }
     & .burst {
       display: none;
+    }
+  }
+}
+.arcade {
+  & .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.32em;
+    font-size: clamp(46px, min(5.4vw, 8vh), 76px);
+  }
+  & .buddy {
+    border-radius: 50%;
+    width: 1.28em;
+    height: 1.28em;
+    position: relative;
+    font: inherit;
+    background: #ffda32;
+    border: 0.06em solid white;
+    box-shadow:
+      0 0.06em #5254bf,
+      0 0.12em #080a51;
+  }
+  & .buddy img {
+    border-radius: 50%;
+    width: 100%;
+  }
+  & .buddy svg {
+    position: absolute;
+    left: -22%;
+    bottom: -5%;
+    width: 0.5em;
+    height: 0.5em;
+    transform: rotate(-20deg);
+    animation: arcPulse 1.5s ease-in-out infinite alternate;
+  }
+  & .buddy:last-child svg {
+    left: auto;
+    right: -22%;
+    rotate: 22deg;
+  }
+  & .buddy:active {
+    scale: 0.92;
+  }
+  @media (min-width: 801px) {
+    & .hub {
+      padding-block: clamp(14px, 2.1vh, 28px) 24px;
+    }
+    & .selection {
+      width: min(100%, max(740px, 117vh), 1190px);
+    }
+    & .filters {
+      margin: clamp(16px, 2.3vh, 26px) auto clamp(18px, 2.7vh, 32px);
+    }
+    & .filters button {
+      height: clamp(40px, 5vh, 46px);
+    }
+    & .shelf {
+      gap: clamp(16px, 2.3vh, 28px) clamp(16px, 2.5vh, 30px);
+    }
+    & .shelf:not(.allGames):has(> :nth-child(4)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 86vh);
+      margin: auto;
+    }
+    & .cover {
+      border: 4px solid white;
+      padding: 0;
+      border-radius: 23px;
+    }
+    & .coverArt {
+      aspect-ratio: 1.75;
+      border-radius: 19px;
+    }
+    & .caption {
+      position: absolute;
+      inset: auto 0 0;
+      color: white;
+      text-shadow: 0 2px 3px #050635;
+      padding: 10cqw 4cqw 3cqw 5cqw;
+      border-radius: 0 0 19px 19px;
+      font-size: clamp(20px, 8cqw, 30px);
+      background: linear-gradient(transparent, #0706278a 49%, #07063acc);
+    }
+    & .caption span {
+      width: 13cqw;
+      height: 13cqw;
+      border: 2px solid #fffe;
+    }
+    & .coverArt .rating {
+      bottom: auto;
+      top: 5%;
+      left: 3%;
+      padding: 3px 7px 6px;
+    }
+    & .coverArt .rating svg {
+      width: 6cqw;
+      height: 6cqw;
+    }
+  }
+  @media (min-width: 801px) and (max-width: 1150px) {
+    & .selection {
+      margin-top: -14px;
+    }
+  }
+  @media (min-width: 801px) and (max-width: 940px) {
+    & .selection {
+      margin-top: 10px;
+    }
+  }
+  @media (max-width: 800px) {
+    & .masthead {
+      font-size: 7.65vw;
+      gap: 0.24em;
+    }
+    & .buddy {
+      width: 1.42em;
+      height: 1.42em;
+    }
+  }
+  @media (max-width: 599px) and (orientation: portrait),
+    (max-width: 800px) and (orientation: landscape) and (min-height: 541px) {
+    & .shelf.allGames .cover:first-child {
+      grid-column: 1/-1;
+    }
+    & .shelf.allGames .cover:first-child .coverArt {
+      aspect-ratio: 2.15;
+    }
+    & .shelf.allGames .cover:first-child .caption {
+      padding: 7px 4% 10px;
+      font-size: clamp(21px, 5.8cqw, 26px);
+    }
+    & .shelf.allGames .cover:first-child .caption span {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+    & .shelf.allGames .cover:first-child .caption svg {
+      width: 19px;
+      height: 19px;
     }
   }
 }
@@ -1214,17 +1361,17 @@ body:has(.arcade)::after {
   }
   @media (max-height: 540px) and (orientation: landscape) {
     & .shelf {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     & .caption {
       font-size: 8.5cqw;
       min-height: 38px;
     }
-    & .selection .logo {
-      font-size: 6.5vw;
+    & .masthead {
+      font-size: min(6.5vw, 35px);
     }
     & .selection {
-      margin-top: 0;
+      margin-top: 10px;
     }
     & .filters button {
       font-size: 14px;

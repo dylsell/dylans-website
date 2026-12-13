@@ -78,3 +78,36 @@
     transform: translateY(8%) rotate(5deg);
   }
 }
+.arcade {
+  & .hud .costumeTrail {
+    gap: min(1vw, 7px);
+  }
+  & .costumeTrail svg {
+    width: clamp(20px, 7vw, 34px);
+    height: auto;
+    filter: drop-shadow(0 2px 1px #06063a);
+    animation: arcIn 0.27s ease-out;
+  }
+  & .costumeTrail img {
+    width: clamp(38px, 12vw, 53px);
+  }
+  & .monsterPrize {
+    display: grid;
+    justify-items: center;
+    font: 26px var(--title);
+  }
+  & .monsterPrize img {
+    width: min(23dvh, 195px);
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    & .costumeTrail svg {
+      width: min(3.2vw, 28px);
+    }
+    & .costumeTrail img {
+      width: 38px;
+    }
+    & .monsterPrize {
+      display: flex;
+    }
+  }
+}
