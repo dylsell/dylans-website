@@ -1,0 +1,125 @@
+export const games = {
+  "space-rescue": {
+    title: "Space Rescue",
+    color: "#8746ef",
+    type: "Adventure",
+    hint: "Steer left and right. Catch three stars for a rainbow boost!",
+    goals: ["Power up your ship", "Rescue Nelly", "Bring everyone home"],
+  },
+  "forest-run": {
+    title: "Forest Run",
+    color: "#0bb369",
+    type: "Adventure",
+    hint: "Jump over logs. Tap again in the air to flip!",
+    goals: ["Collect 5 stars", "Reach Firefly Creek", "Reach the summit"],
+  },
+  hockey: {
+    title: "Lightning Hockey",
+    color: "#1e8afa",
+    type: "Sports",
+    hint: "Tap the star to shoot. Score three goals in each round!",
+    goals: ["Score a goal", "Score 3 in a row", "Win the cup"],
+  },
+  soccer: {
+    title: "Keeper Cup",
+    color: "#ff6328",
+    type: "Sports",
+    hint: "Move your gloves to catch the ball. Six saves win the cup!",
+    goals: ["Catch a ball", "Save 3 in a row", "Win the cup"],
+  },
+  alphabet: {
+    title: "ABC Blast",
+    color: "#f04278",
+    type: "Learning",
+    hint: "Find the letter and pop its bubble!",
+    goals: ["Find a letter", "Find 5 letters", "Find all 26 letters"],
+  },
+  counting: {
+    title: "Cookie Count",
+    color: "#fd8025",
+    type: "Learning",
+    hint: "Count out a snack for Munch!",
+    goals: ["Feed Munch", "Fill 3 orders", "Finish 5 orders"],
+  },
+  shapes: {
+    title: "Shape Pop",
+    color: "#00aabf",
+    type: "Learning",
+    hint: "Pop the matching balloons!",
+    goals: ["Pop a match", "Match 4 balloons", "Match 8 balloons"],
+  },
+  animals: {
+    title: "Animal Pairs",
+    color: "#a64be3",
+    type: "Learning",
+    hint: "Flip two cards. Can you find the twins?",
+    goals: ["Find a pair", "Match 3 pairs", "Match 4 pairs"],
+  },
+} as const;
+export type GameId = keyof typeof games;
+export const gameIds = Object.keys(games) as GameId[];
+export const home = "/personal/kids";
+
+const progressKey = "bradley-arcade-stars-v1";
+export type Stars = Partial<Record<GameId, number>>;
+
+const profileKeys: Partial<Record<GameId, string>> = {
+  hockey: "bradley-hockey-profile-v2",
+  soccer: "bradley-soccer-profile-v1",
+  "forest-run": "bradley-forest-profile-v2",
+  "space-rescue": "bradley-space-rescue-v1",
+};
+
+export function savedProfile(id: GameId): Record<string, unknown> {
+  try {
+    const profileKey = profileKeys[id];
+    return profileKey ? (JSON.parse(localStorage.getItem(profileKey) || "{}") ?? {}) : {};
+  } catch {
+    return {};
+  }
+}
+
+function previousStars(id: GameId) {
+  const profile = savedProfile(id);
+  function has(key: string, min = 1) {
+    const n = profile[key];
+    return typeof n === "number" && Number.isSafeInteger(n) && n >= min;
+  }
+  switch (id) {
+    case "space-rescue":
+      return (has("totalRescues") ? 3 : 0) | (has("victories") ? 4 : 0);
+    case "forest-run":
+      return Number(has("bestRunStars", 5)) | (has("bestDistance", 150) ? 2 : 0) | (has("trailWins") ? 4 : 0);
+    case "soccer":
+      return Number(has("careerSaves")) | (has("bestStreak", 3) ? 2 : 0) | (has("cups") ? 4 : 0);
+    case "hockey":
+      return Number(has("career")) | (has("bestStreak", 3) ? 2 : 0) | (has("cups") ? 4 : 0);
+    default:
+      return 0;
+  }
+}
+
+export function readStars(): Stars {
+  try {
+    const data = JSON.parse(localStorage.getItem(progressKey) ?? "{}");
+    const stars: Stars = {};
+    for (const id of gameIds) {
+      stars[id] = previousStars(id) | (Number.isInteger(data?.[id]) ? data[id] & 7 : 0);
+    }
+    return stars;
+  } catch {
+    return {};
+  }
+}
+
+export function earnStars(id: GameId, goals: boolean[]) {
+  const stars = readStars();
+  const bits = goals.reduce((mask, met, i) => (met ? mask | (1 << i) : mask), stars[id] ?? 0);
+  if (bits !== stars[id]) {
+    try {
+      localStorage.setItem(progressKey, JSON.stringify({ ...stars, [id]: bits }));
+    } catch {}
+  }
+  return bits;
+}
+export const starCount = (mask = 0) => [1, 2, 4].filter((bit) => mask & bit).length;

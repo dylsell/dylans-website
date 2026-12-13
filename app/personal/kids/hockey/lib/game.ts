@@ -32,9 +32,14 @@ export function createGame(difficulty: Difficulty = "rookie"): Game {
     charging: false, charge: 0, flight: null, cooldown: 0, celebration: 0, hatTrick: false, result: null };
 }
 export function canShoot(game: Game) { return game.phase === "playing" && !game.flight && game.cooldown <= 0; }
+export function targetCorner(game:Game) {
+  return (game.totalGoals+game.round)%2===0 ? 436 : 664;
+}
 export function shoot(game: Game): boolean {
   if (!canShoot(game)) { game.charging = false; game.charge = 0; return false; }
-  game.flight = { fromX: game.playerX + 85, fromY: 676, toX: game.aimX, toY: game.aimY, progress: 0, power: game.charge, result: null };
+  const radius=game.difficulty==="rookie"?31:26;
+  const star=Math.hypot(game.aimX-targetCorner(game),game.aimY-248)<=radius;
+  game.flight = { star, fromX: game.playerX + 85, fromY: 676, toX: game.aimX, toY: game.aimY, progress: 0, power: game.charge, result: null };
   game.shots++;
   game.charging = false;
   game.charge = 0;
@@ -75,7 +80,7 @@ export function stepGame(game: Game, delta: number): GameEvent[] {
     game.flight.progress = Math.min(1, game.flight.progress + dt / (game.flight.power >= 0.7 ? 0.36 : 0.55));
     if (game.flight.progress >= 1) {
       const f = game.flight;
-      const result = resolveShot(f.toX, f.toY, game.goalieX, f.power, game.difficulty);
+      const result = f.star ? "goal" : resolveShot(f.toX, f.toY, game.goalieX, f.power, game.difficulty);
       f.result = result;
       game.result = result;
       game.cooldown = result === "goal" ? 1.7 : 0.85;

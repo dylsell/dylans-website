@@ -46,10 +46,10 @@ function hash(n: number) { return Math.abs(Math.sin(n * 127.1 + 311.7) * 43758.5
 function background(level: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas"); canvas.width = WORLD.width; canvas.height = WORLD.height;
   const ctx = canvas.getContext("2d")!;
-  const skies = ["#12283c", "#172843", "#30253d", "#292346"];
+  const skies = ["#341674", "#1126a1", "#6c2576", "#432196"];
   const glowColors = ["#65deb422", "#68bcf322", "#fcb67f22", "#c899ff2c"];
   const sky = ctx.createLinearGradient(0, 0, 0, WORLD.height);
-  sky.addColorStop(0, skies[level]); sky.addColorStop(0.65, "#111d33"); sky.addColorStop(1, "#0b172b");
+  sky.addColorStop(0, skies[level]); sky.addColorStop(0.65, "#101553"); sky.addColorStop(1, "#060a2f");
   ctx.fillStyle = sky; ctx.fillRect(0, 0, WORLD.width, WORLD.height);
   const glow = ctx.createRadialGradient(800, 100, 10, 800, 100, 480);
   glow.addColorStop(0, glowColors[level]); glow.addColorStop(1, "#17283c00");
@@ -57,7 +57,7 @@ function background(level: number): HTMLCanvasElement {
   for (let i = 0; i < 135; i++) {
     const x = hash(i + 20) * WORLD.width, y = hash(i + 160) * 655;
     const r = i % 13 === 0 ? 1.8 : 0.7 + hash(i + 300) * 0.6;
-    ellipse(ctx, x, y, r, r, i % 3 === 0 ? "#bdcdf18a" : "#cedbe044");
+    ellipse(ctx, x, y, r, r, i % 3 === 0 ? "#fffbe3bd" : "#cedbe044");
     if (i % 27 === 0) { line(ctx, [x - 4, y, x + 4, y], "#d9e0f047", 1); line(ctx, [x, y - 4, x, y + 4], "#d9e0f047", 1); }
   }
   // Fine orbital charts add texture without hiding incoming shots.
@@ -274,7 +274,8 @@ function boss(ctx: Context, game: GameState, t: number, reduced: boolean) {
 
 function player(ctx: Context, game: GameState, t: number, reduced: boolean) {
   const x = game.playerX, y = WORLD.shipY;
-  ctx.save(); ctx.translate(x, y);
+  ctx.save(); ctx.translate(x, y);ctx.scale(1.16,1.16);
+  if(!reduced)ctx.rotate(Math.max(-.24,Math.min(.24,(game.targetX-x)*.003)));
   if (game.shield > 0 || game.invulnerable > 0) {
     ellipse(ctx, 0, -4, 43, 43, "#7bf3bd14"); ring(ctx, 0, -4, 42, game.invulnerable > 0 ? "#fff7dca0" : "#7bf3bd99", 2);
     if (!reduced) ring(ctx, 0, -4, 46 + Math.sin(t * 4) * 2, "#7bf3bd30", 1.5);
@@ -282,11 +283,11 @@ function player(ctx: Context, game: GameState, t: number, reduced: boolean) {
   const flame = reduced ? 14 : 14 + Math.sin(t * 22) * 4;
   polygon(ctx, [-10, 14, -6, 27 + flame, 0, 22 + flame * 0.75, 6, 27 + flame, 10, 14], "#ffbd7b");
   polygon(ctx, [-5, 13, 0, 28 + flame * 0.6, 5, 13], CREAM);
-  polygon(ctx, [-12, -4, -31, 19, -29, 26, -10, 19, 10, 19, 29, 26, 31, 19, 12, -4], "#588cab");
-  polygon(ctx, [-11, -9, -28, 17, -14, 12, 0, -10, 14, 12, 28, 17, 11, -9], "#7ed3c1");
+  polygon(ctx, [-12, -4, -31, 19, -29, 26, -10, 19, 10, 19, 29, 26, 31, 19, 12, -4], "#e22d4e");
+  polygon(ctx, [-11, -9, -28, 17, -14, 12, 0, -10, 14, 12, 28, 17, 11, -9], "#ff6549");
   // The compact visual hull and small center light explain the forgiving collision center.
-  ctx.fillStyle = "#deefe4"; ctx.beginPath(); ctx.moveTo(0, -35); ctx.bezierCurveTo(-15, -21, -17, 0, -12, 19); ctx.lineTo(12, 19); ctx.bezierCurveTo(17, 0, 15, -21, 0, -35); ctx.closePath(); ctx.fill();
-  polygon(ctx, [0, -35, 0, 17, 12, 17, 13, -4, 8, -25], "#8ad7c0");
+  ctx.fillStyle = "#fffbee"; ctx.beginPath(); ctx.moveTo(0, -35); ctx.bezierCurveTo(-15, -21, -17, 0, -12, 19); ctx.lineTo(12, 19); ctx.bezierCurveTo(17, 0, 15, -21, 0, -35); ctx.closePath(); ctx.fill();
+  polygon(ctx, [0, -35, 0, 17, 12, 17, 13, -4, 8, -25], "#a3c6ff");
   ellipse(ctx, 0, -11, 9, 13, INK); ellipse(ctx, -2, -15, 5, 8, "#689eaf");
   round(ctx, -8, 5, 16, 9, 2, "#efb4a7"); line(ctx, [-7, 9, 7, 9], "#fff7dc", 2);
   round(ctx, -8, 5, 7, 6, 1, "#52759c"); star(ctx, -4.5, 8, 2.1, CREAM);
@@ -306,17 +307,26 @@ function controls(ctx: Context, game: GameState) {
   line(ctx, [38, top + 35, 46, top + 29], "#7ec1b1", 2); line(ctx, [38, top + 35, 46, top + 41], "#7ec1b1", 2);
   line(ctx, [817, top + 35, 922, top + 35], "#527479", 2);
   line(ctx, [922, top + 35, 914, top + 29], "#7ec1b1", 2); line(ctx, [922, top + 35, 914, top + 41], "#7ec1b1", 2);
-  text(ctx, "DRAG TO STEER", WORLD.width / 2, top + 44, 15, "#b3d0d0", "center");
+  text(ctx, game.boost>0 ? "RAINBOW BOOST" : LEVELS[game.weaponTier-1].weapon.toUpperCase(), WORLD.width / 2, top + 44, 21, "#dfe9ff", "center");
   round(ctx, game.playerX - 36, top + 7, 72, 5, 2.5, "#7bf3bd");
 }
 
 export function createSpaceRenderer(): (ctx: Context, game: GameState, time: number, reducedMotion: boolean) => void {
+  const nebula=new Image();
+  nebula.src="/arcade/nebula.webp";
   let paintedLevel = -1, cachedBackground: HTMLCanvasElement | null = null;
   return (ctx, game, time, reducedMotion) => {
     const level = Math.max(0, Math.min(3, game.level));
     if (paintedLevel !== level || !cachedBackground) { cachedBackground = background(level); paintedLevel = level; }
     ctx.save();
     ctx.drawImage(cachedBackground, 0, 0);
+    if(nebula.complete && nebula.naturalWidth){
+      ctx.save();
+      ctx.globalAlpha=level===0?.91:.61;
+      if(level%2){ctx.translate(WORLD.width,0);ctx.scale(-1,1)}
+      ctx.drawImage(nebula,0,0,WORLD.width,WORLD.controlTop);
+      ctx.restore();
+    }
     const t = reducedMotion ? 0 : time / 1000;
     if (!reducedMotion) {
       for (let i = 0; i < 11; i++) {
@@ -329,7 +339,8 @@ export function createSpaceRenderer(): (ctx: Context, game: GameState, time: num
     boss(ctx, game, t, reducedMotion);
     for (const shot of game.shotsPlayer) {
       line(ctx, [shot.x, shot.y + 3, shot.x - shot.vx * 0.026, shot.y + 19], "#7bf3bd33", Math.max(3, shot.radius));
-      if (shot.kind === "baseball") baseball(ctx, shot.x, shot.y, shot.radius);
+      if(game.boost>0)star(ctx,shot.x,shot.y,15,["#ff9e51","#6efaf2","#f1f35a"][shot.id%3],t*4);
+      else if (shot.kind === "baseball") baseball(ctx, shot.x, shot.y, shot.radius);
       else if (shot.kind === "star") star(ctx, shot.x, shot.y, shot.radius + 2, "#dafbb5", t * 2);
       else soccerBall(ctx, shot.x, shot.y, shot.radius, "#c4f5c8");
     }
@@ -338,6 +349,20 @@ export function createSpaceRenderer(): (ctx: Context, game: GameState, time: num
       ellipse(ctx, shot.x, shot.y, shot.radius + 2, shot.radius + 2, "#071323");
       ellipse(ctx, shot.x, shot.y, shot.radius, shot.radius, "#ff986f");
       ellipse(ctx, shot.x - shot.radius * 0.2, shot.y - shot.radius * 0.22, shot.radius * 0.55, shot.radius * 0.55, "#ffdf9c");
+    }
+    for(const token of game.stars){
+      ctx.save();
+      ctx.shadowBlur=16;ctx.shadowColor="#ffae00";
+      star(ctx,token.x,token.y,38,"#fffade",Math.sin(t*3)*.15);
+      star(ctx,token.x,token.y,32,"#ffca1a",Math.sin(t*3)*.15);
+      ctx.shadowBlur=0;
+      text(ctx,String(game.energy+1),token.x,token.y+9,25,"#712a19","center");
+      ctx.restore();
+    }
+    if(game.boost>0){
+      for(let i=0;i<6;i++){
+        ring(ctx,game.playerX,WORLD.shipY-5,50+i*4,["#9955fe","#448aff","#22ecc4","#ffe056","#ff9847","#ff4677"][i],4);
+      }
     }
     player(ctx, game, t, reducedMotion);
     for (const e of game.effects) {

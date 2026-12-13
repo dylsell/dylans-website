@@ -7,9 +7,9 @@ type Palette = {
   grass: string; grassLight: string; dirt: string; dirtLight: string; water: string;
 };
 const PALETTES: Palette[] = [
-  { sky: "#88c8bc", horizon: "#f7e6a8", sun: "#fff3b8", mountain: "#8ba990", mountainLight: "#b7c5a0", far: "#53856f", farLight: "#76a083", leaves: "#245b4f", light: "#447d5f", trunk: "#644d38", grass: "#618450", grassLight: "#b9ce78", dirt: "#735344", dirtLight: "#d8b382", water: "#92c7b1" },
-  { sky: "#77b6c0", horizon: "#cce3c9", sun: "#edf1ba", mountain: "#508a91", mountainLight: "#83b2ac", far: "#347a7b", farLight: "#589893", leaves: "#164f57", light: "#317774", trunk: "#355457", grass: "#498473", grassLight: "#a3d5a0", dirt: "#4c655d", dirtLight: "#bbc7a1", water: "#69cdc2" },
-  { sky: "#30365f", horizon: "#b399b1", sun: "#f5dfaa", mountain: "#696784", mountainLight: "#a294ab", far: "#444f70", farLight: "#636b91", leaves: "#263c58", light: "#465f78", trunk: "#3a384d", grass: "#5a6871", grassLight: "#a5bbb0", dirt: "#494b60", dirtLight: "#aeadb0", water: "#889bbf" },
+  { sky: "#3bb4fa", horizon: "#fff899", sun: "#fff3b8", mountain: "#77bcc4", mountainLight: "#aff4dc", far: "#20a08c", farLight: "#62d99b", leaves: "#046055", light: "#139357", trunk: "#644d38", grass: "#55ac2a", grassLight: "#b4f43d", dirt: "#735344", dirtLight: "#d8b382", water: "#92c7b1" },
+  { sky: "#398ad9", horizon: "#cce3c9", sun: "#edf1ba", mountain: "#508a91", mountainLight: "#83b2ac", far: "#347a7b", farLight: "#589893", leaves: "#164f57", light: "#317774", trunk: "#355457", grass: "#498473", grassLight: "#a3d5a0", dirt: "#4c655d", dirtLight: "#bbc7a1", water: "#69cdc2" },
+  { sky: "#40289f", horizon: "#fa88c3", sun: "#f5dfaa", mountain: "#696784", mountainLight: "#a294ab", far: "#444f70", farLight: "#636b91", leaves: "#263c58", light: "#465f78", trunk: "#3a384d", grass: "#5a6871", grassLight: "#a5bbb0", dirt: "#494b60", dirtLight: "#aeadb0", water: "#889bbf" },
 ];
 const TAU = Math.PI * 2;
 
@@ -134,7 +134,9 @@ function tile(ctx: Context, layer: HTMLCanvasElement, offset: number) {
 
 function drawGround(ctx: Context, p: Palette, distance: number, region: number) {
   const gy = WORLD.groundY;
-  ctx.fillStyle = p.dirt; ctx.fillRect(0, gy, WORLD.width, WORLD.height - gy);
+  const soil=ctx.createLinearGradient(0,gy,0,540);
+  soil.addColorStop(0,p.dirtLight); soil.addColorStop(.32,p.dirt); soil.addColorStop(1,"#271d36");
+  ctx.fillStyle = soil; ctx.fillRect(0, gy, WORLD.width, WORLD.height - gy);
   ctx.fillStyle = p.dirtLight; ctx.fillRect(0, gy + 6, WORLD.width, 29);
   ctx.fillStyle = p.grass; ctx.fillRect(0, gy - 7, WORLD.width, 13);
   ctx.fillStyle = p.grassLight; ctx.fillRect(0, gy - 5, WORLD.width, 3);
@@ -186,8 +188,8 @@ function drawPickup(ctx: Context, kind: "star" | "shield", x: number, y: number,
   ellipse(ctx, x, y, kind === "shield" ? 27 : 22, kind === "shield" ? 27 : 22, "#fff3b317");
   ellipse(ctx, x, y, kind === "shield" ? 22 : 18, kind === "shield" ? 22 : 18, "#fff3b325");
   if (kind === "star") {
-    star(ctx, x, y + 2, 14, "#b67b2a"); star(ctx, x, y, 14, "#ffdd72", reduced ? 0 : Math.sin(time * 2) * 0.07);
-    star(ctx, x - 2, y - 2, 7, "#fff1af");
+    star(ctx,x,y+1,24,"#ac4b00");star(ctx,x,y,22,"#fffbe1");star(ctx, x, y + 2, 19, "#ca671a"); star(ctx, x, y, 18, "#ffbf00", reduced ? 0 : Math.sin(time * 2) * 0.07);
+    star(ctx, x - 2, y - 2, 7, "#fff581");
   } else {
     ctx.fillStyle = "#fff0bd"; ctx.beginPath(); ctx.moveTo(x, y - 19); ctx.lineTo(x + 16, y - 12); ctx.lineTo(x + 14, y + 5); ctx.quadraticCurveTo(x + 11, y + 14, x, y + 20); ctx.quadraticCurveTo(x - 11, y + 14, x - 14, y + 5); ctx.lineTo(x - 16, y - 12); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#56aaa3"; ctx.beginPath(); ctx.moveTo(x, y - 13); ctx.lineTo(x + 11, y - 8); ctx.lineTo(x + 9, y + 4); ctx.quadraticCurveTo(x + 7, y + 10, x, y + 14); ctx.quadraticCurveTo(x - 7, y + 10, x - 9, y + 4); ctx.lineTo(x - 11, y - 8); ctx.closePath(); ctx.fill();
@@ -232,7 +234,7 @@ function drawBradley(ctx: Context, game: GameState, time: number, reduced: boole
     ctx.strokeStyle = "#fff0a8a6"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, -45, 45, 58, 0, 0, TAU); ctx.stroke();
     if (!reduced) { for (let i = 0; i < 3; i++) { const angle = time * 2 + i * TAU / 3; star(ctx, Math.cos(angle) * 45, -45 + Math.sin(angle) * 57, 4, "#fff2b5"); } }
   }
-  ctx.scale(0.79, 0.79);
+  ctx.scale(.94, .94);
   if (game.invulnerable > 0) ctx.globalAlpha = reduced ? 0.78 : 0.65 + Math.sin(time * 18) * 0.2;
   if (game.spin > 0 && !reduced) { ctx.translate(0, -44); ctx.rotate((1 - game.spin / 0.5) * TAU); ctx.translate(0, 44); }
   // Legs have distinct knees and boots, so the runner never slides like a card.
@@ -275,6 +277,11 @@ function drawBradley(ctx: Context, game: GameState, time: number, reduced: boole
 }
 
 export function createForestRenderer(): (ctx: Context, game: GameState, time: number, reducedMotion: boolean, portrait: HTMLImageElement | null) => void {
+  const views=["trail","creek","summit"].map(name=>{
+    const scene=new Image();
+    scene.src="/arcade/"+name+".webp";
+    return scene;
+  });
   let cachedRegion = -1;
   let layers: HTMLCanvasElement[] = [];
   let previousElapsed = 0, previousStars = 0, previousHearts = 3, previousShield = 0;
@@ -296,9 +303,23 @@ export function createForestRenderer(): (ctx: Context, game: GameState, time: nu
     }
     previousElapsed = game.elapsed; previousStars = game.stars; previousHearts = game.hearts; previousShield = game.shield;
     ctx.save();
-    ctx.drawImage(layers[0], 0, 0);
-    tile(ctx, layers[1], reducedMotion ? 0 : offset * 0.12);
-    tile(ctx, layers[2], reducedMotion ? 0 : offset * 0.34);
+    const view=views[region];
+    if(view.complete && view.naturalWidth){
+      // A subtle pan across the painted vista, with foreground foliage moving faster.
+      const pan=reducedMotion?0:Math.min(1, (game.distance-region*150)%450/150);
+      ctx.drawImage(view,-96*pan,-22,1056,590);
+      const shade=ctx.createLinearGradient(0,175,0,WORLD.groundY);
+      shade.addColorStop(0,"#0d2f4a00");shade.addColorStop(1,"#09213f8a");
+      ctx.fillStyle=shade;ctx.fillRect(0,175,WORLD.width,WORLD.groundY-175);
+      for(let i=0;i<13;i++){
+        const x=i*81-(reducedMotion?0:offset*.48%81);
+        fern(ctx,x,413,18+hash(i)*24,p.light);
+      }
+    }else{
+      ctx.drawImage(layers[0], 0, 0);
+      tile(ctx, layers[1], reducedMotion ? 0 : offset * 0.12);
+      tile(ctx, layers[2], reducedMotion ? 0 : offset * 0.34);
+    }
     if (region > 0) {
       for (let i = 0; i < 13; i++) {
         const x = (hash(i + 8) * 1050 - offset * 0.12 % 1050 + 1050) % 1050;
@@ -332,7 +353,22 @@ export function createForestRenderer(): (ctx: Context, game: GameState, time: nu
         ellipse(ctx, WORLD.playerX - 20 - t * 42, WORLD.groundY - 2 - Math.sin(t * Math.PI) * 9, 2 + t * 3, 1 + t * 2, `rgba(232,217,176,${(1 - t) * 0.35})`);
       }
     }
+    if(game.magnet>0){
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,game.magnet*2);
+      ["#ff5680","#ffae28","#fffa6d","#35f7aa","#39d8fc","#973bfc"].forEach((color,i)=>{
+        const y=game.y-60+i*6;
+        ctx.beginPath();
+        ctx.moveTo(WORLD.playerX,y);
+        ctx.quadraticCurveTo(145,y-game.vy*.13,15,y-game.vy*.2+20);
+        ctx.strokeStyle=color;ctx.lineWidth=7;ctx.stroke();
+      });
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.shadowColor="#08163588";ctx.shadowBlur=3;
     drawBradley(ctx, game, cosmeticTime, reducedMotion, portrait);
+    ctx.restore();
     sparks = sparks.filter(spark => game.elapsed - spark.at < 0.55);
     if (!reducedMotion) for (const spark of sparks) {
       const age = game.elapsed - spark.at;

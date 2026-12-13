@@ -1,0 +1,146 @@
+.arcade .alphabet {
+  & .ask > span:first-of-type {
+    font-size: clamp(45px, 13cqmin, 134px);
+    line-height: 1.16;
+  }
+  & .ask img {
+    width: clamp(54px, 15cqmin, 124px);
+    height: clamp(54px, 15cqmin, 124px);
+    object-fit: cover;
+    object-position: top;
+    border-radius: 100%;
+  }
+  & .ask b {
+    font-size: clamp(40px, 10cqmin, 90px);
+    font-weight: 400;
+    color: #623bd6;
+  }
+  & .ask small {
+    display: block;
+    font-size: clamp(22px, 4cqmin, 42px);
+  }
+  & .bubbles {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    width: 100%;
+    min-height: 45%;
+    animation: arcIn 0.32s ease-out;
+  }
+  & .orbWrap {
+    position: relative;
+    width: min(27cqw, 41cqh);
+    aspect-ratio: 1;
+    animation: bobble 1.9s ease-in-out alternate infinite;
+  }
+  & .orbWrap:nth-child(2) {
+    animation-delay: -1.45s;
+  }
+  & .orbWrap:nth-child(3) {
+    animation-delay: -0.7s;
+  }
+  & .bubble {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border-radius: 100%;
+    position: relative;
+    font:
+      700 min(17cqw, 25cqh)/1 Fredoka,
+      sans-serif;
+    text-shadow: 0 0.045em #0003;
+    background:
+      radial-gradient(ellipse at 29% 15%, #ffffffb8, transparent 30%),
+      radial-gradient(
+        circle at 45% 39%,
+        color-mix(in srgb, var(--bubble), white 16%) 15%,
+        var(--bubble) 55%,
+        color-mix(in srgb, var(--bubble), #1d0c75 32%) 74%
+      );
+    border: 3px solid #ffffffdb;
+    box-shadow:
+      inset 0 -8px 10px #ffffff6b,
+      inset 0 5px 10px #fff9,
+      0 12px 14px #25156c33;
+  }
+  & .bubble::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    left: 15%;
+    width: 21%;
+    height: 8%;
+    background: white;
+    opacity: 0.82;
+    transform: rotate(-34deg);
+    border-radius: 50%;
+  }
+  & .bubble:enabled:hover {
+    transform: scale(1.07);
+  }
+  & .explore {
+    height: 98%;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    flex-direction: column;
+    width: 100%;
+  }
+  & .explore .ask {
+    min-height: 12cqh;
+    font-size: clamp(20px, 5cqmin, 34px);
+  }
+  & .explore .ask img,
+  & .explore .ask > span:first-of-type {
+    font-size: 8cqh;
+    width: 9cqh;
+    height: 9cqh;
+  }
+  & .letterWall {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    width: min(92%, 133cqh);
+    height: 74%;
+    gap: 4px;
+    background: url(/bradley.jpg) center/cover;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  & .letterWall button {
+    border-radius: 12px;
+    border: 3px solid #fffa;
+    box-shadow: inset 0 -4px #0003;
+    font-size: min(7cqw, 9cqh);
+    font-weight: 700;
+    text-shadow: 0 3px #0003;
+  }
+  & .letterWall small {
+    font-size: 0.6em;
+  }
+  & .letterWall button:disabled {
+    opacity: 0;
+  }
+  & .letterWall button:focus-visible {
+    outline-offset: -6px;
+  }
+  @container (aspect-ratio < 1) {
+    & .bubbles {
+      flex-wrap: wrap;
+      align-content: center;
+      gap: 2cqh;
+    }
+    & .orbWrap {
+      width: min(39cqw, 30cqh);
+    }
+    & .bubble {
+      font-size: min(25cqw, 19cqh);
+    }
+    & .letterWall {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    & .letterWall button {
+      font-size: 9cqw;
+    }
+  }
+}
