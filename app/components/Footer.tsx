@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExternalArrow from "@/app/components/ExternalArrow";
 
 const social = [
   { label: "LinkedIn", href: "https://linkedin.com/in/dylsell" },
@@ -21,7 +22,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="mt-2 inline-block font-display text-3xl italic text-amber transition-colors hover:text-amber-bright sm:text-4xl"
             >
-              Let&rsquo;s talk. ↗
+              Let&rsquo;s talk. <ExternalArrow />
             </a>
           </div>
           <div className="flex gap-6">

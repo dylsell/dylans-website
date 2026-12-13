@@ -26,11 +26,11 @@ export const metadata: Metadata = {
     template: "%s — Dylan Sellberg",
   },
   description:
-    "Product leader for the AI era. Led HubSpot's flagship AI launches — ChatSpot, Breeze, Breeze Agents — now building the agent platform at Samsara for the people who keep the physical world running.",
+    "Dylan Sellberg leads product for Samsara’s agent platform. Explore Agent Studio, customer stories, and his earlier launches at HubSpot.",
   openGraph: {
     title: "Dylan Sellberg — I teach software to do the work",
     description:
-      "Product leader for the AI era. Three patents, three main-stage launches, and AI that rides shotgun with the people who keep the physical world running.",
+      "From ChatSpot and Breeze at HubSpot to Agent Studio at Samsara. Product launches, customer stories, and patents.",
     url: "https://dylansellberg.com",
     siteName: "Dylan Sellberg",
     type: "website",

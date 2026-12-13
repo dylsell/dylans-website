@@ -21,9 +21,9 @@ const proof = [
     note: "Unified into one platform: Breeze",
   },
   {
-    stat: "73%",
-    label: "Fewer crashes",
-    note: "Reported by fleets on Samsara's AI safety tools",
+    stat: "2,700+",
+    label: "Agent Studio customers",
+    note: "Reported by Samsara in December 2026",
   },
 ];
 
@@ -32,25 +32,22 @@ const shippingLog = [
     year: "2023",
     name: "ChatSpot",
     note: "HubSpot's first AI assistant, launched into the ChatGPT spring",
-    status: "shipped",
   },
   {
     year: "2024",
     name: "Breeze",
     note: "One AI platform — Copilot, Agents, Intelligence",
-    status: "shipped",
   },
   {
     year: "2025",
     name: "Breeze Agents",
     note: "20+ digital teammates, plus Studio and a marketplace",
-    status: "shipped",
   },
   {
     year: "2026",
-    name: "Samsara agent platform",
-    note: "AI coaching that rides along with commercial drivers",
-    status: "in flight",
+    name: "Samsara Agent Studio",
+    note: "Voice and chat agents for fleet teams. Early access in June, generally available in October.",
+    href: "/work/samsara",
   },
 ];
 
@@ -125,11 +122,16 @@ export default function Home() {
               style={{ animationDelay: "240ms" }}
             >
               <p className="mb-8 text-lg leading-relaxed text-muted sm:text-xl">
-                I led HubSpot&rsquo;s flagship AI launches — ChatSpot, Breeze,
-                and Breeze Agents, three straight years on the INBOUND main
-                stage. Now I build the agent platform at Samsara, where AI
-                rides shotgun with the people who keep the physical world
-                running.
+                I lead product for Samsara&rsquo;s agent platform. We launched{" "}
+                <Link
+                  href="/work/samsara"
+                  className="text-paper underline decoration-amber/70 underline-offset-4 transition-colors hover:text-amber"
+                >
+                  Agent Studio
+                </Link>{" "}
+                so fleet teams can build agents that call drivers, catch missed
+                inspections, and get the morning briefing out on time. Before
+                that, I launched ChatSpot, Breeze, and Breeze Agents at HubSpot.
               </p>
               <AgentLine />
             </div>
@@ -221,24 +223,20 @@ export default function Home() {
                     Act II · Samsara
                   </p>
                   <h3 className="mb-5 font-display text-3xl text-paper">
-                    The digital economy has plenty of copilots. The physical
-                    economy is where AI gets real.
+                    The most useful interface in a truck is a phone call.
                   </h3>
                   <p className="mb-6 leading-relaxed text-muted">
-                    Trucks, fleets, job sites — the operations that feed,
-                    build, and move everything. At Samsara I lead product for
-                    the agent platform: AI that briefs a driver before the
-                    route, coaches them through it, and debriefs after,
-                    tracking 45+ risk factors the whole way. When this
-                    software does its job, someone gets home safe. That&rsquo;s
-                    a product review I take personally.
+                    Imagine pulling into a distribution center for the first
+                    time. Which gate? Where do you park? What gear do you need?
+                    A voice agent can call as you arrive, answer from the
+                    company handbook, and take follow-up questions. With Agent
+                    Studio, the team that knows the yard can build that agent.
                   </p>
                   <ul className="space-y-2.5 font-mono text-[13px] text-muted">
                     {[
-                      "Voice agents that coach drivers in real time",
-                      "Personalized pre-trip briefings, at fleet scale",
-                      "AI role-play & guided coaching for managers",
-                      "Up to 73% fewer crashes for fleets using the AI safety stack",
+                      "Samsara Assistant for questions about the fleet",
+                      "Agent Studio for custom voice and chat agents",
+                      "Samsara MCP for access from other AI tools",
                     ].map((line) => (
                       <li key={line} className="flex gap-3">
                         <span className="select-none text-amber">→</span>
@@ -246,6 +244,12 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
+                  <Link
+                    className="mt-7 inline-block font-mono text-sm text-amber hover:underline"
+                    href="/work/samsara"
+                  >
+                    See the launches and customer stories →
+                  </Link>
                 </div>
               </Reveal>
             </div>
@@ -276,26 +280,20 @@ export default function Home() {
                     <p className="font-mono text-sm text-faint">{row.year}</p>
                     <div>
                       <p className="font-display text-2xl text-paper transition-colors group-hover:text-amber sm:text-3xl">
-                        {row.name}
+                        {row.href ? (
+                          <Link href={row.href} className="hover:underline">
+                            {row.name} <span className="text-amber">→</span>
+                          </Link>
+                        ) : (
+                          row.name
+                        )}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-muted">
                         {row.note}
                       </p>
                     </div>
                     <p className="col-start-2 mt-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] sm:col-start-3 sm:mt-0">
-                      {row.status === "in flight" ? (
-                        <>
-                          <span
-                            className="inline-block h-1.5 w-1.5 rounded-full bg-amber"
-                            style={{
-                              animation: "signalPulse 2.4s ease-in-out infinite",
-                            }}
-                          />
-                          <span className="text-amber">In flight</span>
-                        </>
-                      ) : (
-                        <span className="text-faint">Shipped</span>
-                      )}
+                      <span className="text-muted">Shipped</span>
                     </p>
                   </div>
                 </Reveal>

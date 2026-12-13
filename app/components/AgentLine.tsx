@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const lines = [
-  "shipping: AI agents for the physical economy @ samsara",
+  "shipped: Agent Studio @ Samsara",
   "previously: taught a CRM to talk — chatspot, breeze, 3 keynotes",
   "weekends: arcade games for a kid with strong opinions",
   "status: building things since age 11 — no plans to stop",
@@ -19,11 +19,9 @@ const GAP_MS = 350;
  */
 export default function AgentLine() {
   const [text, setText] = useState(lines[0]);
-  const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setAnimate(true);
 
     let line = 0;
     let char = lines[0].length;
@@ -62,8 +60,7 @@ export default function AgentLine() {
       {text}
       <span
         aria-hidden
-        className="ml-0.5 inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-amber"
-        style={animate ? { animation: "cursorBlink 1.1s step-end infinite" } : undefined}
+        className="ml-0.5 inline-block h-[1.1em] w-[0.55em] translate-y-[0.2em] bg-amber motion-safe:animate-[cursorBlink_1.1s_step-end_infinite]"
       />
     </p>
   );
