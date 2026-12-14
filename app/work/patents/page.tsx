@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ExternalArrow from "@/app/components/ExternalArrow";
 import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
 import Reveal from "../../components/Reveal";
@@ -101,7 +102,7 @@ export default function Patents() {
                       </span>
                     )}
                     <span className="ml-auto transition-all group-hover:translate-x-1 group-hover:text-amber">
-                      ↗
+                      <ExternalArrow />
                     </span>
                   </div>
                 </a>

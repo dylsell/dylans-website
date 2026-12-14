@@ -12,31 +12,25 @@ export const metadata: Metadata = {
 
 const sections = [
   {
-    href: "/work/product-launch-talks",
-    index: "01",
-    title: "Product launch talks",
+    href: "/work/samsara",
+    title: "Samsara Agent Studio",
     description:
-      "Three consecutive years on the INBOUND main stage — ChatSpot, Breeze, and Breeze Agents. Watch the AI era arrive in real time.",
+      "The agent platform I lead at Samsara. Watch the launch demo and see what fleet teams built for driver safety, dispatch, and compliance.",
+    tag: "Product leadership · 2026",
+  },
+  {
+    href: "/work/product-launch-talks",
+    title: "Launch talks & demos",
+    description:
+      "The Agent Studio walkthrough with David Gal and three consecutive years on the INBOUND main stage at HubSpot.",
     tag: "Speaking",
-    external: false,
   },
   {
     href: "/work/patents",
-    index: "02",
     title: "Patents",
     description:
       "Three granted and published patents from HubSpot — entity resolution, custom objects, and an AI concierge co-invented with Dharmesh Shah.",
     tag: "Intellectual property",
-    external: false,
-  },
-  {
-    href: "https://www.samsara.com/blog/introducing-samsara-coach",
-    index: "03",
-    title: "Samsara Coach",
-    description:
-      "The current chapter: AI coaching that rides along with commercial drivers. Read how Samsara is putting agents to work in the physical economy.",
-    tag: "In the wild",
-    external: true,
   },
 ];
 
@@ -66,14 +60,17 @@ export default function Work() {
           </p>
 
           <div className="border-t border-line">
-            {sections.map((section, i) => {
-              const inner = (
-                <div className="group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-6 border-b border-line py-8 transition-colors hover:bg-ink-2 sm:gap-x-10 sm:px-4">
-                  <p className="font-mono text-sm text-faint">
-                    {section.index}
+            {sections.map((section, i) => (
+              <Reveal key={section.href} delay={i * 80}>
+                <Link
+                  href={section.href}
+                  className="group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 border-b border-line py-8 transition-colors hover:bg-ink-2 sm:gap-x-10 sm:px-4"
+                >
+                  <p className="font-mono text-sm text-muted">
+                    {String(i + 1).padStart(2, "0")}
                   </p>
                   <div>
-                    <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
+                    <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
                       {section.tag}
                     </p>
                     <h2 className="font-display text-3xl text-paper transition-colors group-hover:text-amber sm:text-4xl">
@@ -83,30 +80,12 @@ export default function Work() {
                       {section.description}
                     </p>
                   </div>
-                  <span className="font-mono text-xl text-faint transition-all group-hover:translate-x-1 group-hover:text-amber">
-                    {section.external ? "↗" : "→"}
+                  <span className="font-mono text-xl text-amber transition-transform group-hover:translate-x-1">
+                    →
                   </span>
-                </div>
-              );
-              return (
-                <Reveal key={section.href} delay={i * 80}>
-                  {section.external ? (
-                    <a
-                      href={section.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block"
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    <Link href={section.href} className="block">
-                      {inner}
-                    </Link>
-                  )}
-                </Reveal>
-              );
-            })}
+                </Link>
+              </Reveal>
+            ))}
           </div>
         </div>
       </main>

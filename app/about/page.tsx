@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import Reveal from "../components/Reveal";
@@ -38,8 +39,10 @@ const chapters = [
     title: "The physical economy is where AI gets real.",
     body: [
       "Software people build AI for software people — it's a comfortable loop. The work that actually keeps the world running happens in trucks, warehouses, and job sites, and that's where I wanted to point this technology next.",
-      "At Samsara I'm the Sr. Director of Product for the agent platform. The flagship is AI coaching that rides along with commercial drivers — a pre-trip briefing before the route, real-time voice coaching through it, a debrief after, with 45+ risk factors watched the whole way. Fleets using Samsara's AI safety tools report up to 73% fewer crashes. When your product works, someone's parent gets home. I've never had a metric I cared about more.",
+      "At Samsara I’m the Sr. Director of Product for the agent platform. We launched Agent Studio so a safety coordinator or dispatcher can describe a job in plain language, test an agent, and decide when it should call a driver or bring in a manager.",
+      "At S. Bertram Foods, the safety coordinator built an agent that looks at a driver’s remaining stops and hours on the clock. It flags a potential violation three hours ahead of time. That gives someone on the team a chance to change the plan while it still matters.",
     ],
+    href: "/work/samsara",
   },
   {
     marker: "After hours",
@@ -94,6 +97,11 @@ export default function About() {
                       {paragraph}
                     </p>
                   ))}
+                  {chapter.href && (
+                    <Link href={chapter.href} className="inline-block font-mono text-sm text-amber hover:underline">
+                      Explore the Samsara agent platform →
+                    </Link>
+                  )}
                 </section>
               </Reveal>
             ))}

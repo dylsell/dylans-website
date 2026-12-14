@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ExternalArrow from "@/app/components/ExternalArrow";
 import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
 import Reveal from "../../components/Reveal";
+import { demoId } from "../samsara/sources";
+import TalkVideo from "./TalkVideo";
 
 export const metadata: Metadata = {
-  title: "Product launch talks",
+  title: "Launch talks & demos",
   description:
-    "Three consecutive years on the INBOUND main stage — ChatSpot, Breeze, and Breeze Agents.",
+    "The launch walkthrough for Samsara Agent Studio and three INBOUND keynotes for ChatSpot, Breeze, and Breeze Agents.",
 };
 
 const talks = [
@@ -44,6 +47,18 @@ const talks = [
       "The shift from AI tools to AI teammates is the most significant change I've seen in enterprise software in a decade. At INBOUND 2025 I presented the next chapter: 20+ purpose-built Breeze Agents operating across sales, marketing, and service — not waiting to be prompted, but proactively executing work. We also launched Breeze Studio and the Agent Marketplace, opening the platform to builders. The question is no longer whether to adopt AI. It's whether your AI can actually get things done.",
     tags: ["AI agents", "Agentic AI", "Marketplace"],
   },
+  {
+    year: "2026",
+    id: demoId,
+    poster: "/samsara/studio.webp",
+    title: "Introducing Samsara Agent Studio",
+    event: "Samsara",
+    location: "June 24, 2026",
+    label: "Agents for physical operations",
+    description:
+      "David Gal and I walked through the new tools we introduced at Samsara Beyond. In Agent Studio, fleet teams can set permissions and preview how an agent behaves before it goes live. We opened early access with 15+ templates and expanded to 25+ at general availability in October.",
+    tags: ["Agent Studio", "Voice agents", "Fleet operations"],
+  },
 ];
 
 export default function ProductLaunchTalks() {
@@ -60,16 +75,14 @@ export default function ProductLaunchTalks() {
           </Link>
 
           <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.3em] text-amber">
-            Speaking
+            Work · Speaking
           </p>
           <h1 className="mb-6 font-display text-6xl leading-[0.98] text-paper sm:text-7xl">
-            Three years,
-            <br />
-            three <em className="text-amber">launches.</em>
+            Launch talks <em className="text-amber">&amp; demos.</em>
           </h1>
           <p className="mb-20 max-w-xl text-lg text-muted">
-            Watch the AI era arrive in real time — the INBOUND main-stage
-            launches that shaped how HubSpot and its customers approached AI.
+            From three years on the INBOUND main stage at HubSpot to
+            launching Agent Studio at Samsara.
           </p>
 
           <div className="space-y-20">
@@ -80,7 +93,7 @@ export default function ProductLaunchTalks() {
                     <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-amber">
                       {talk.label}
                     </p>
-                    <p className="font-display text-3xl text-faint">
+                    <p className="font-display text-3xl text-muted">
                       {talk.year}
                     </p>
                   </div>
@@ -91,19 +104,23 @@ export default function ProductLaunchTalks() {
                     {talk.event} · {talk.location}
                   </p>
 
-                  <div
-                    className="relative mb-6 w-full overflow-hidden border border-line bg-ink-2"
-                    style={{ paddingBottom: "56.25%" }}
-                  >
-                    <iframe
-                      className="absolute inset-0 h-full w-full"
-                      src={`https://www.youtube.com/embed/${talk.id}`}
-                      title={talk.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
+                  <TalkVideo id={talk.id} title={talk.title} poster={talk.poster} />
 
+                  <div className="mb-6 flex flex-wrap gap-x-7 gap-y-3 font-mono text-sm text-amber">
+                    <a
+                      className="hover:underline"
+                      href={`https://www.youtube.com/watch?v=${talk.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Watch on YouTube <ExternalArrow />
+                    </a>
+                    {talk.id === demoId && (
+                      <Link href="/work/samsara" className="hover:underline">
+                        Explore the agent platform →
+                      </Link>
+                    )}
+                  </div>
                   <p className="mb-6 leading-relaxed text-muted">
                     {talk.description}
                   </p>
