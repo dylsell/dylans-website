@@ -16,39 +16,43 @@ export const metadata: Metadata = {
 const talks = [
   {
     year: "2023",
+    slug: "chatspot",
     id: "hT4NvY1vbK0",
     title: "Meet ChatSpot",
     event: "INBOUND 2023",
     location: "Boston, MA",
-    label: "The AI assistant era begins",
+    label: "With Jennifer Stone",
     description:
-      "Six months after ChatGPT reshaped the industry, I brought ChatSpot to INBOUND — our bet on what AI built for business, not consumers, should look like. The core idea was simple: your CRM already holds everything you know about your customers, so your AI should work from that context, not around it. Natural language access to CRM data, AI-assisted prospecting, content generation grounded in real business signals. An early and deliberate stake in the ground.",
+      "Jennifer Stone and I showed how the ChatSpot beta worked six months after the alpha launched. We followed a company search from the first prompt to the results, then demonstrated how to add a contact, log a note and build a report in plain English.",
     tags: ["AI assistant", "CRM", "Natural language"],
   },
   {
     year: "2024",
+    slug: "breeze",
     id: "QP0SHDV_7Ts",
     title: "Meet Breeze",
     event: "INBOUND 2024",
     location: "Boston, MA",
-    label: "Building the AI platform",
+    label: "With Kieran Flanagan",
     description:
-      "A year in, it was clear that point solutions weren't enough. I led the product vision for Breeze — HubSpot's unified AI layer built on three foundations: Copilot for in-context assistance across every surface, Agents for autonomous end-to-end execution, and Intelligence to enrich customer data at scale. The goal: collapse the gap between enterprise-grade AI and the speed a growing business actually needs. Eighty AI features. One coherent platform.",
+      "Kieran Flanagan shared how he used AI in his own marketing work. I introduced the three parts of Breeze and showed what our teams had built, from Copilot inside a deal record to four specialist agents and data enrichment with Breeze Intelligence.",
     tags: ["AI platform", "Copilot", "Agents", "Intelligence"],
   },
   {
     year: "2025",
+    slug: "breeze-agents",
     id: "qHXMlj6fdrI",
     title: "Breeze Agents: Your New Digital Teammates",
     event: "INBOUND 2025",
     location: "San Francisco, CA",
-    label: "The agentic future",
+    label: "Breeze Studio and Marketplace",
     description:
-      "The shift from AI tools to AI teammates is the most significant change I've seen in enterprise software in a decade. At INBOUND 2025 I presented the next chapter: 20+ purpose-built Breeze Agents operating across sales, marketing, and service — not waiting to be prompted, but proactively executing work. We also launched Breeze Studio and the Agent Marketplace, opening the platform to builders. The question is no longer whether to adopt AI. It's whether your AI can actually get things done.",
+      "Our teams brought more than 20 agents and assistants to Breeze Marketplace. I showed how to install Call Recap Agent, change its instructions in Studio and verify the note it logged on a CRM record.",
     tags: ["AI agents", "Agentic AI", "Marketplace"],
   },
   {
     year: "2026",
+    slug: "samsara",
     id: demoId,
     poster: "/samsara/studio.webp",
     title: "Introducing Samsara Agent Studio",
@@ -88,7 +92,7 @@ export default function ProductLaunchTalks() {
           <div className="space-y-20">
             {[...talks].reverse().map((talk) => (
               <Reveal key={talk.id}>
-                <article className="border-t border-line pt-8">
+                <article id={talk.slug} className="scroll-mt-24 border-t border-line pt-8">
                   <div className="mb-4 flex items-baseline justify-between gap-4">
                     <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-amber">
                       {talk.label}
@@ -115,11 +119,9 @@ export default function ProductLaunchTalks() {
                     >
                       Watch on YouTube <ExternalArrow />
                     </a>
-                    {talk.id === demoId && (
-                      <Link href="/work/samsara" className="hover:underline">
-                        Explore the agent platform →
-                      </Link>
-                    )}
+                    <Link href={"/work/" + talk.slug} className="hover:underline">
+                      {talk.id === demoId ? "Explore the agent platform" : "Read the story"} →
+                    </Link>
                   </div>
                   <p className="mb-6 leading-relaxed text-muted">
                     {talk.description}

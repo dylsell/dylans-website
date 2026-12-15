@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:03.200
+We’re going to run through a flow using an
+example prompt.
+
+00:00:03.200 --> 00:00:07.000
+Find SaaS companies in Massachusetts.
+
+00:00:07.000 --> 00:00:09.600
+Once you send this prompt to ChatSpot,
+
+00:00:09.600 --> 00:00:12.700
+its first step is to determine your intent.
+
+00:00:12.700 --> 00:00:15.200
+There are around 40 unique intents today.
+
+00:00:15.200 --> 00:00:20.200
+And that category and list of categories
+will grow as we add new features.
+
+00:00:20.200 --> 00:00:23.900
+For our original prompt of “find SaaS
+companies in Massachusetts,”
+
+00:00:23.900 --> 00:00:28.400
+ChatSpot determines we’re looking for a
+Discover Companies intent.
