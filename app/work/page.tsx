@@ -1,93 +1,212 @@
+import ExternalArrow from "@/app/components/ExternalArrow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
-import Reveal from "../components/Reveal";
+import Film from "./Film";
+import { interview, launches, type Launch } from "./launches";
 
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Patents, main-stage product launches, and AI shipped to production.",
+    "Dylan Sellberg’s work at Samsara and HubSpot. Explore Agent Studio, Custom Objects, ChatSpot, Breeze, launch films, patents and talks.",
 };
 
-const sections = [
+const otherWork = [
   {
     href: "/work/samsara",
     title: "Samsara Agent Studio",
     description:
       "The agent platform I lead at Samsara. Watch the launch demo and see what fleet teams built for driver safety, dispatch, and compliance.",
-    tag: "Product leadership · 2026",
   },
   {
     href: "/work/product-launch-talks",
     title: "Launch talks & demos",
     description:
-      "The Agent Studio walkthrough with David Gal and three consecutive years on the INBOUND main stage at HubSpot.",
-    tag: "Speaking",
+      "The Agent Studio walkthrough with David Gal and three INBOUND talks, from ChatSpot in Boston to Breeze Studio in San Francisco.",
   },
   {
     href: "/work/patents",
     title: "Patents",
     description:
-      "Three granted and published patents from HubSpot — entity resolution, custom objects, and an AI concierge co-invented with Dharmesh Shah.",
-    tag: "Intellectual property",
+      "The people and inventions behind entity resolution, custom objects and an AI concierge.",
+  },
+  {
+    href: "https://www.samsara.com/blog/introducing-samsara-coach",
+    title: "Samsara Coach",
+    description:
+      "AI coaching for commercial drivers at Samsara.",
   },
 ];
 
+const earlyWork = [
+  {
+    title: "Implementation & Messenger",
+    text: "I joined HubSpot in 2016, helping customers set up their accounts. My first product job was building our early Facebook Messenger integration and bots. Years before ChatSpot, I was already trying to figure out what people wanted to do in a chat window.",
+    label: "My guide to Messenger",
+    href: "https://blog.hubspot.com/marketing/quick-ways-to-get-more-facebook-messages",
+  },
+  {
+    title: "CRM & data quality",
+    text: "I worked on imports, properties, CRM setup and field-level permissions. One problem kept showing up in all that data. A sales rep might find six copies of the same company. We built a tool that used machine learning to flag likely duplicates and let people decide what to merge.",
+    label: "Ari Plaut’s guide to duplicate management",
+    href: "https://blog.hubspot.com/customers/the-ultimate-guide-to-your-new-deduplication-tool-hubspot",
+  },
+  {
+    title: "Calling & collaboration",
+    text: "After the CRM team, I worked on HubSpot’s calling products. A lot of the work crossed team boundaries. Ethan Kopit and I wrote about the questions we learned to ask early, especially when a project mattered much more to one team than another.",
+    label: "Our essay on building across teams",
+    href: "https://product.hubspot.com/blog/building-products-across-multiple-teams",
+  },
+];
+
+function LaunchStory({
+  launch,
+  featured = false,
+}: {
+  launch: Launch;
+  featured?: boolean;
+}) {
+  return (
+    <article
+      className={
+        featured
+          ? "grid items-center gap-6 md:grid-cols-[1.6fr_1fr] md:gap-12"
+          : "flex flex-col gap-6"
+      }
+    >
+      <Film launch={launch} />
+      <div className="flex flex-1 flex-col items-start">
+        <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.19em] text-amber">
+          INBOUND {launch.year} · {featured ? "Launch film" : "On stage"}
+        </p>
+        <h2
+          className={
+            featured
+              ? "font-display text-5xl sm:text-6xl"
+              : "font-display text-4xl"
+          }
+        >
+          <Link href={"/work/" + launch.slug} className="hover:text-amber">
+            {launch.title}
+          </Link>
+        </h2>
+        <p className="mt-3 mb-5 text-base leading-relaxed text-muted">
+          {launch.summary}
+        </p>
+        <div className="mt-auto flex flex-wrap gap-x-5 gap-y-3 text-sm">
+          <Link
+            href={"/work/" + launch.slug}
+            className="border-b border-amber/50 pb-1 hover:text-amber"
+          >
+            Read the story<span className="sr-only"> of {launch.title}</span>
+            <span aria-hidden="true" className="ml-2 text-amber">
+              →
+            </span>
+          </Link>
+          {launch.slug === "chatspot" && (
+            <Link
+              href="/work/chatspot#updates"
+              className="border-b border-amber/50 pb-1 hover:text-amber"
+            >
+              Video diary{" "}
+              <span aria-hidden="true" className="ml-2 text-amber">
+                →
+              </span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function Work() {
+  const [first, ...rest] = launches;
   return (
     <>
       <Nav />
-      <main className="min-h-screen px-6 pt-36 pb-24 sm:px-10">
-        <div className="mx-auto max-w-4xl">
-          <p className="hero-rise mb-6 font-mono text-[11px] uppercase tracking-[0.3em] text-amber">
-            Work
-          </p>
-          <h1
-            className="hero-rise mb-6 font-display text-6xl leading-[0.98] text-paper sm:text-8xl"
-            style={{ animationDelay: "100ms" }}
-          >
-            Receipts,
-            <br />
-            not <em className="text-amber">promises.</em>
+      <main className="mx-auto min-h-screen max-w-6xl px-6 pt-28 pb-24 sm:px-10 sm:pt-36">
+        <header className="mb-12 sm:mb-16">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
+            <p className="text-amber">Work &nbsp; / &nbsp; HubSpot &nbsp; · &nbsp; 2016–2025</p>
+            <Link href="/work/samsara" className="text-muted hover:text-amber">
+              Now at Samsara · Agent Studio →
+            </Link>
+          </div>
+          <h1 className="mb-5 font-display text-[clamp(3.5rem,8vw,6.5rem)] leading-none tracking-tight">
+            From CRM to <em className="text-amber">Breeze.</em>
           </h1>
-          <p
-            className="hero-rise mb-16 max-w-xl text-lg text-muted"
-            style={{ animationDelay: "200ms" }}
-          >
-            Product leadership is a portfolio of shipped things. Here&rsquo;s
-            mine — on stage, on record, and on the road.
+          <p className="max-w-2xl text-lg leading-relaxed text-muted">
+            My first job at HubSpot was helping customers get their data into
+            the CRM. By my last INBOUND, I was showing them how to put an agent
+            to work with it. Here are four launches we built along the way.
           </p>
+        </header>
 
-          <div className="border-t border-line">
-            {sections.map((section, i) => (
-              <Reveal key={section.href} delay={i * 80}>
-                <Link
-                  href={section.href}
-                  className="group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 border-b border-line py-8 transition-colors hover:bg-ink-2 sm:gap-x-10 sm:px-4"
+        <div className="border-y border-line py-8 sm:py-10">
+          <LaunchStory launch={first} featured />
+        </div>
+        <div className="grid gap-12 py-10 md:grid-cols-3 md:gap-7 lg:gap-9">
+          {rest.map((launch) => (
+            <LaunchStory key={launch.slug} launch={launch} />
+          ))}
+        </div>
+
+        <section className="mt-12 border-t border-line py-12 sm:mt-20">
+          <h2 className="mb-8 font-display text-4xl sm:text-5xl">
+            My first years at HubSpot
+          </h2>
+          <div className="grid gap-9 md:grid-cols-3">
+            {earlyWork.map((entry) => (
+              <article key={entry.title} className="flex flex-col items-start">
+                <h3 className="mb-3 font-display text-3xl">{entry.title}</h3>
+                <p className="mb-5 leading-relaxed text-muted">{entry.text}</p>
+                <a
+                  className="mt-auto text-sm text-amber hover:underline"
+                  href={entry.href}
                 >
-                  <p className="font-mono text-sm text-muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <div>
-                    <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
-                      {section.tag}
-                    </p>
-                    <h2 className="font-display text-3xl text-paper transition-colors group-hover:text-amber sm:text-4xl">
-                      {section.title}
-                    </h2>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-                      {section.description}
-                    </p>
-                  </div>
-                  <span className="font-mono text-xl text-amber transition-transform group-hover:translate-x-1">
-                    →
-                  </span>
-                </Link>
-              </Reveal>
+                  {entry.label} <ExternalArrow />
+                </a>
+              </article>
             ))}
           </div>
-        </div>
+          <p className="mt-10 text-sm leading-relaxed text-muted">
+            I talked through those early projects and my return to HubSpot with{" "}
+            <a
+              href={interview}
+              className="text-paper underline decoration-amber/60 underline-offset-4 hover:text-amber"
+            >
+              Connor Jeffers on Go to Market with AI
+            </a>
+            .
+          </p>
+        </section>
+
+        <section className="mt-8">
+          <h2 className="mb-6 font-mono text-[11px] uppercase tracking-[0.24em] text-amber">
+            More work
+          </h2>
+          {otherWork.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex items-center justify-between gap-5 border-t border-line py-7"
+            >
+              <div>
+                <h3 className="font-display text-3xl transition-colors group-hover:text-amber sm:text-4xl">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {item.description}
+                </p>
+              </div>
+              <span className="text-xl text-amber" aria-hidden="true">
+                {item.href.startsWith("/") ? "→" : <ExternalArrow />}
+              </span>
+            </Link>
+          ))}
+        </section>
       </main>
       <Footer />
     </>

@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:04.600
+For this example, I’m going to install our
+Call Recap Agent.
+
+00:00:04.600 --> 00:00:07.100
+Now, the Call Recap Agent has one job.
+
+00:00:07.100 --> 00:00:11.900
+To transform calls into actionable follow-
+up emails and great call notes.
+
+00:00:11.900 --> 00:00:15.000
+Now, before I use it, I’m going to
+configure it a bit.
+
+00:00:15.000 --> 00:00:16.700
+The job of the agent manager.
+
+00:00:16.700 --> 00:00:20.400
+You’ll see it has a detailed prompt already
+created by our HubSpot team,
+
+00:00:20.400 --> 00:00:22.200
+but I’m going to add some extra
+instructions.
+
+00:00:22.200 --> 00:00:26.900
+Now, this is easy orchestration. I’m just
+telling it what to do in natural language.
+
+00:00:26.900 --> 00:00:29.700
+Best of all, this agent took action with
+its tool.
+
+00:00:29.700 --> 00:00:33.200
+Remember those custom instructions I gave
+it to include follow-ups
+
+00:00:33.200 --> 00:00:36.400
+at the top of its notes? Well, those are
+there.
+
+00:00:36.400 --> 00:00:41.000
+I also gave it a tool to log its notes
+directly to the CRM record,
+
+00:00:41.000 --> 00:00:42.500
+and it has done that.
