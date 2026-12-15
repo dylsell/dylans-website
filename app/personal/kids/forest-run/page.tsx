@@ -89,7 +89,7 @@ export default function ForestRun() {
     portrait.onload = () => {
       needsPaint = true;
     };
-    portrait.src = "/bradley/explorer.png";
+    portrait.src = "/arcade/runner.webp";
     const draw = createForestRenderer();
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedMotion.current = media.matches;
@@ -265,7 +265,7 @@ export default function ForestRun() {
     inputPointer.current = null;
     audio.current?.unlock();
     audio.current?.play("start");
-    speak("Tap to jump!");
+    speak("Go Bradley! Tap to jump!");
     setMessage("Let's go, Bradley! Tap to jump. Tap again for a double jump.");
     refresh();
     canvas.current?.focus({ preventScroll: true });

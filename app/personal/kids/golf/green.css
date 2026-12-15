@@ -1,0 +1,254 @@
+.arcade .golf {
+  background-size: 100% 74%;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-color: #57a62e;
+  & .fairway {
+    position: absolute;
+    inset: 41% -6% -20%;
+    border-radius: 50% 50% 0 0 / 27% 27% 0 0;
+    border: 1cqmin solid #b4e658;
+    background:
+      radial-gradient(ellipse at 50% 0%, #f5fc8180, #e0f44422 60%, #00784633),
+      repeating-conic-gradient(from 0deg at 50% -36%, #fff1 0deg 7deg, transparent 7deg 14deg),
+      linear-gradient(#8bd442, #2caa4a);
+    box-shadow:
+      0 -1.5cqmin #438931,
+      0 -2cqmin #c2db58;
+  }
+  & .ask.golfCue {
+    position: absolute;
+    top: 3%;
+    min-height: 0;
+    gap: 1.3cqmin;
+    padding: 1cqh 2.7cqmin 1cqh 1.6cqmin;
+    border-radius: 100px;
+    max-width: 96%;
+  }
+  & .golfCue img {
+    width: 11cqmin;
+    border-radius: 50%;
+  }
+  & .golfCue b {
+    font: 11cqmin/1 var(--title);
+    color: #5429b4;
+  }
+  & .golfCue span {
+    display: flex;
+    gap: 1cqmin;
+    color: #6c3c23;
+  }
+  & .golfCue span svg {
+    width: 7.1cqmin;
+  }
+  & .golfCue span svg:nth-child(even) {
+    transform: translateY(-12%) rotate(12deg);
+  }
+  & .golfCue span svg:nth-child(odd) {
+    transform: translateY(12%) rotate(-12deg);
+  }
+  & .guide,
+  & .golfTee {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  & .flag {
+    position: absolute;
+    width: min(26cqw, 27cqh);
+    height: 30%;
+    translate: -50% -90%;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    border-radius: 17%;
+  }
+  & .cup {
+    position: absolute;
+    bottom: 0;
+    width: 60%;
+    height: 19%;
+    background: #123632;
+    border: 0.6cqmin solid #ebffb6;
+    box-shadow:
+      inset 0 1.1cqmin #05241d,
+      0 0.7cqmin #47852677;
+    border-radius: 100%;
+  }
+  & .pin {
+    position: absolute;
+    bottom: 11%;
+    height: 90%;
+    width: 6%;
+    background: linear-gradient(90deg, #888ab3, white 47%, #a0bdd5);
+    border-radius: 10px;
+  }
+  & .flag b {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 93%;
+    height: 62%;
+    background: linear-gradient(#ffffff35, transparent 54%, #31125e25), var(--flag);
+    font: min(12cqh, 16cqw)/1 var(--title);
+    text-shadow: 0 0.06em #31023a66;
+    border: 0.62cqmin solid #fff;
+    border-radius: 12% 24% 24% 12% / 17% 50% 50% 17%;
+    box-shadow:
+      inset 0 -0.6cqmin #280d872f,
+      0 0.95cqmin color-mix(in srgb, var(--flag), #1a0647 44%),
+      0 1.85cqmin 1.5cqmin #0e430555;
+    transition: scale 0.14s;
+  }
+  & .flag:is(:focus-visible, :hover) b {
+    scale: 1.09;
+  }
+  & .flag.glow b {
+    animation: arcPulse 0.55s ease-out alternate infinite;
+  }
+  & .flag.sunk b {
+    background: #ffcb23;
+    color: #3a1959;
+  }
+  & .golfBall {
+    position: absolute;
+    top: 86%;
+    left: var(--tee);
+    translate: -50% -78%;
+    width: 12cqmin;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 28%, #fff, #fff4 33%, #7d94bc66 66%, #465295),
+      radial-gradient(ellipse at center, #b0c0da 20%, #fff 50%) 0 0/16% 16%,
+      white;
+    box-shadow:
+      inset 0 0.45cqmin 0.5cqmin white,
+      0 0.8cqmin 0.4cqmin #20501a75,
+      0.5cqmin 1.2cqmin 2cqmin #3367178f;
+  }
+  & .putter {
+    position: absolute;
+    left: var(--tee);
+    top: 86%;
+    width: 17cqmin;
+    height: 5cqmin;
+    translate: -50% 0.7cqmin;
+    border-radius: 1.2cqmin;
+    background: linear-gradient(#526691, #c8e9ff 28%, #6b82aa 33%, #263469 75%, #5cb8ee);
+    border: 0.42cqmin solid #203053;
+    box-shadow: 0 1cqmin 1cqmin #1a520a99;
+  }
+  & .putter i {
+    position: absolute;
+    left: 8%;
+    top: 35%;
+    width: 2cqmin;
+    height: 40cqmin;
+    background: linear-gradient(90deg, #2b4d8c, #ddfaff, #395d8f);
+    transform-origin: top;
+    rotate: 46deg;
+    border-radius: 1cqmin;
+  }
+  & .putting .putter {
+    animation: swingClub 0.5s both;
+  }
+  & .putting .golfBall {
+    top: var(--depth);
+    left: var(--end);
+    transform: scale(0.55);
+    animation: rollPutt 0.65s 0.16s cubic-bezier(0.18, 0.48, 0.34, 1) both;
+  }
+  & .rebound .golfBall {
+    animation: rollPutt 0.66s ease-out reverse both;
+  }
+  & .win .putter {
+    visibility: hidden;
+  }
+  & .win .golfBall {
+    scale: 0;
+    transition: scale 0.15s;
+  }
+  & .highPaw {
+    pointer-events: none;
+    position: absolute;
+    bottom: 2%;
+    display: flex;
+    align-items: center;
+    gap: 2cqmin;
+    animation: arcIn 0.35s ease-out;
+  }
+  & .highPaw img {
+    width: 28cqmin;
+    filter: drop-shadow(0 0.8cqmin 0.4cqmin #264f1e55);
+  }
+  & .highPaw svg {
+    width: 7cqmin;
+    height: auto;
+  }
+  @container (aspect-ratio < 1) {
+    & .fairway {
+      top: 39%;
+    }
+    & .flag {
+      height: 27%;
+      width: 29%;
+    }
+    & .flag b {
+      height: 54%;
+      font-size: min(11cqh, 17cqw);
+    }
+    & .golfCue img {
+      width: 14cqw;
+    }
+    & .golfCue span svg {
+      width: 8.5cqw;
+    }
+    & .golfBall {
+      width: 16cqw;
+    }
+    & .putter {
+      width: 23cqw;
+      height: 7cqw;
+    }
+    & .highPaw img {
+      width: min(41cqw, 31cqh);
+    }
+  }
+}
+.arcade .golfPrize {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  & img {
+    width: min(25dvh, 175px);
+  }
+  @media (max-height: 540px) {
+    display: flex;
+  }
+}
+@keyframes rollPutt {
+  from {
+    left: var(--tee);
+    top: 86%;
+    transform: scale(1) rotate(-420deg);
+  }
+  to {
+    left: var(--end);
+    top: var(--depth);
+    transform: scale(0.55);
+  }
+}
+@keyframes swingClub {
+  20% {
+    transform: translateY(68%);
+  }
+  46% {
+    transform: translateY(-130%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

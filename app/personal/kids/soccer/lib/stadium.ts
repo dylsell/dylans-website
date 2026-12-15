@@ -1,3 +1,4 @@
+import { badge, loadBuddies } from "../../_arcade/portraits";
 import {goldGloves, getBallPosition, getSaveRadius, WORLD, type GameState } from "./game";
 
 type Context = CanvasRenderingContext2D;
@@ -409,6 +410,7 @@ function drawSaveBurst(ctx: Context, game: GameState, reducedMotion: boolean) {
 
 /** One static raster per mounted game keeps Kindle frame work small and steady. */
 export function createStadiumRenderer() {
+  const buddies = loadBuddies();
   let background: HTMLCanvasElement | null = null;
   return (ctx: Context, game: GameState, time: number, reducedMotion: boolean): void => {
     if (!background) {
@@ -429,6 +431,10 @@ export function createStadiumRenderer() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.drawImage(background, 0, 0, WORLD.width, WORLD.height);
+    const cheer = game.stage === "result" && game.lastResult === "save";
+    const hop = !reducedMotion && cheer ? Math.abs(Math.sin(time * 12)) * 10 : 0;
+    badge(ctx, buddies.bradley, 322, 132, 27);
+    badge(ctx, buddies.nelly, 638, 132 - hop, 27);
     drawKicker(ctx, game, reducedMotion);
     drawCue(ctx, game, time, reducedMotion);
     const ball = getBallPosition(game);

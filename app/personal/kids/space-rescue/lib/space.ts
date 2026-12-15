@@ -1,3 +1,4 @@
+import { badge, loadBuddies } from "../../_arcade/portraits";
 import { LEVELS, WORLD, type GameState } from "./game";
 
 type Context = CanvasRenderingContext2D;
@@ -161,7 +162,7 @@ function rescuePortrait(ctx: Context, level: number) {
   if (level === 2) baseball(ctx, 17, 25, 10);
   if (level === 3) star(ctx, 17, 24, 10, CREAM);
 }
-function rescuePod(ctx: Context, level: number, t: number, saved: boolean) {
+function rescuePod(ctx: Context, level: number, t: number, saved: boolean, nelly: HTMLImageElement) {
   const x = 877, y = 55 + Math.sin(t * 1.4) * 2;
   ctx.save(); ctx.translate(x, y); ctx.scale(0.8, 0.8);
   ellipse(ctx, 0, 55, 35, 6, "#060f202e");
@@ -170,7 +171,8 @@ function rescuePod(ctx: Context, level: number, t: number, saved: boolean) {
   round(ctx, -38, -42, 76, 86, 31, "#afc8d7");
   round(ctx, -33, -37, 66, 76, 26, "#233950");
   ctx.save(); round(ctx, -32, -36, 64, 74, 26, "#284156"); ctx.clip();
-  rescuePortrait(ctx, level);
+  if (level === 0 && nelly.complete && nelly.naturalWidth) ctx.drawImage(nelly, -33, -36, 66, 66);
+  else rescuePortrait(ctx, level);
   polygon(ctx, [-32, -37, -18, -37, 28, 38, 15, 38], "#edf7ff0e"); ctx.restore();
   round(ctx, -37, 29, 74, 19, 7, saved ? MINT : COLORS[level]);
   text(ctx, saved ? "SAFE!" : LEVELS[level].rescue.toUpperCase(), 0, 43, 12, INK, "center");
@@ -272,7 +274,7 @@ function boss(ctx: Context, game: GameState, t: number, reduced: boolean) {
   if (hp > 0) round(ctx, left, 37, Math.max(4, width * hp), 10, 5, COLORS[game.level]);
 }
 
-function player(ctx: Context, game: GameState, t: number, reduced: boolean) {
+function player(ctx: Context, game: GameState, t: number, reduced: boolean, captain: HTMLImageElement) {
   const x = game.playerX, y = WORLD.shipY;
   ctx.save(); ctx.translate(x, y);ctx.scale(1.16,1.16);
   if(!reduced)ctx.rotate(Math.max(-.24,Math.min(.24,(game.targetX-x)*.003)));
@@ -294,7 +296,8 @@ function player(ctx: Context, game: GameState, t: number, reduced: boolean) {
   if (game.weaponTier >= 2) { round(ctx, -23, -2, 6, 14, 3, CREAM); round(ctx, 17, -2, 6, 14, 3, CREAM); }
   if (game.weaponTier >= 3) { ellipse(ctx, -24, 8, 3, 3, "#ffb68b"); ellipse(ctx, 24, 8, 3, 3, "#ffb68b"); }
   if (game.weaponTier >= 4) star(ctx, 0, -23, 5, CREAM);
-  ellipse(ctx, 0, 0, 2.5, 2.5, "#ffffff");
+  badge(ctx, captain, 0, -11, 14);
+  ellipse(ctx, 0, 3, 2.5, 2.5, "#ffffff");
   ctx.restore();
 }
 
@@ -312,6 +315,7 @@ function controls(ctx: Context, game: GameState) {
 }
 
 export function createSpaceRenderer(): (ctx: Context, game: GameState, time: number, reducedMotion: boolean) => void {
+  const buddies = loadBuddies();
   const nebula=new Image();
   nebula.src="/arcade/nebula.webp";
   let paintedLevel = -1, cachedBackground: HTMLCanvasElement | null = null;
@@ -334,7 +338,7 @@ export function createSpaceRenderer(): (ctx: Context, game: GameState, time: num
         ellipse(ctx, x, y, 1.5, 1.5, "#c4e6e844");
       }
     }
-    rescuePod(ctx, level, t, game.phase === "rescued" || game.phase === "won");
+    rescuePod(ctx, level, t, game.phase === "rescued" || game.phase === "won", buddies.nelly);
     for (const a of game.aliens) alien(ctx, a.x, a.y, a.radius, a.kind, t, a.hp);
     boss(ctx, game, t, reducedMotion);
     for (const shot of game.shotsPlayer) {
@@ -364,7 +368,7 @@ export function createSpaceRenderer(): (ctx: Context, game: GameState, time: num
         ring(ctx,game.playerX,WORLD.shipY-5,50+i*4,["#9955fe","#448aff","#22ecc4","#ffe056","#ff9847","#ff4677"][i],4);
       }
     }
-    player(ctx, game, t, reducedMotion);
+    player(ctx, game, t, reducedMotion, buddies.bradley);
     for (const e of game.effects) {
       const p = Math.min(1, e.age / Math.max(0.001, e.life)), color = e.color || (e.kind === "hit" ? "#ffad86" : COLORS[level]);
       ctx.globalAlpha = 1 - p;

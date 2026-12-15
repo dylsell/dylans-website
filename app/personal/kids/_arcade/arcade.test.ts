@@ -5,8 +5,9 @@ import * as space from "../space-rescue/lib/game";
 import * as hockey from "../hockey/lib/game";
 import * as soccer from "../soccer/lib/game";
 import { makeBalloons } from "../shapes/balloons";
-import { games, gameIds, starCount } from "./catalog";
-import { letters, phrase } from "../alphabet/letters";
+import { games, gameIds, starCount, maxStars, picnicPieces } from "./catalog";
+import { makeCourse } from "../golf/course";
+import { letters, phrase, spellName } from "../alphabet/letters";
 
 test("counting five stars powers the magnet, and the jump window ends in the air", () => {
   const g = forest.createGame("trail", "explorer", () => 0);
@@ -97,4 +98,38 @@ test("the arcade has three goals per game and an example for every letter", () =
   assert.equal(phrase("X"), "Fox ends with X!");
   assert.ok(gameIds.every((id) => games[id].goals.length === 3));
   assert.equal(starCount(0b101), 2);
+});
+
+test("each of the nine game covers unlocks a distinct piece of Bradley’s picnic", () => {
+  assert.equal(picnicPieces.length, 9);
+  assert.deepEqual([...picnicPieces].sort(), [...gameIds].sort());
+  assert.equal(maxStars, 27);
+});
+
+test("Bradley can pop his name from left to right with exactly one correct bubble", () => {
+  const quiz = spellName();
+  assert.equal(quiz.map((q) => q.target).join(""), "BRADLEY");
+  quiz.forEach(({ target, options }, i) => {
+    assert.ok(options.includes(target));
+    assert.equal(new Set(options).size, options.length);
+    assert.equal(options.length, i < 3 ? 2 : 3);
+  });
+});
+
+test("both golf courses offer each number once and keep the flags clear of one another", () => {
+  for (const mode of ["match", "count"] as const) {
+    const course = makeCourse(mode);
+    const order = course.map((h) => h.target);
+    if (mode === "match") assert.deepEqual(order, [1, 2, 3, 4, 5]);
+    assert.deepEqual(order.toSorted(), [1, 2, 3, 4, 5]);
+    course.forEach(({ flags, target }, i) => {
+      assert.equal(flags.length, i < 2 ? 2 : 3);
+      assert.equal(flags.filter((f) => f.number === target).length, 1);
+      assert.equal(new Set(flags.map((f) => f.number)).size, flags.length);
+      for (const [j, flag] of flags.entries()) {
+        assert.ok(flag.x >= 15 && flag.x <= 85);
+        if (j > 0) assert.ok(flag.x - flags[j - 1].x > 29);
+      }
+    });
+  }
 });

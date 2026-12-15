@@ -20,11 +20,18 @@
     border: 3px dashed #a88971;
     background: #f7e8d2;
   }
-  & .slot:not(.filled) .cookie {
+  & .slot:not(.filled) > span {
     visibility: hidden;
   }
   & .slot.filled {
     border: 0;
+  }
+  & .pizzaSlice {
+    display: block;
+    width: 1em;
+    height: 1em;
+    background: url(/arcade/pizza.webp) center/contain no-repeat;
+    filter: drop-shadow(0 0.07em 0.05em #6c230960);
   }
   & .cookie {
     display: block;

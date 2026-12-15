@@ -3,6 +3,7 @@
 import { GameFrame, Lobby, Choice, Result, Star, Rating } from "../_arcade/ui";
 import { useAction, useGoals, Stage, Pause, MenuButton } from "../_arcade/action";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { loadBuddies } from "../_arcade/portraits";
 import { drawArena } from "./lib/arena";
 import { HockeyAudio } from "./lib/audio";
 import {
@@ -113,8 +114,7 @@ export default function HockeyGame() {
     const loaded = loadProfile();
     profileRef.current = loaded;
     sound.setMuted(loaded.muted);
-    const portrait = new window.Image();
-    portrait.src = "/bradley/hoodie.png";
+    const buddies = loadBuddies();
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedMotion.current = media.matches;
     const onMotionChange = () => {
@@ -219,7 +219,7 @@ export default function HockeyGame() {
             goals: g.goals,
             reducedMotion: reducedMotion.current,
           },
-          portrait.complete && portrait.naturalWidth ? portrait : null,
+          buddies,
         );
       }
       if (g.phase === "playing" && now - lastHud > 90) {

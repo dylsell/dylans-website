@@ -1,3 +1,4 @@
+import { badge, type Buddies } from "../../_arcade/portraits";
 import { ArenaFrame, ROUNDS, WORLD } from "./types";
 
 type Context = CanvasRenderingContext2D;
@@ -616,7 +617,7 @@ function drawCelebration(ctx: Context, frame: ArenaFrame) {
   ctx.restore();
 }
 
-export function drawArena(ctx: Context, frame: ArenaFrame, portrait: HTMLImageElement | null): void {
+export function drawArena(ctx: Context, frame: ArenaFrame, buddies: Buddies): void {
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -628,19 +629,8 @@ export function drawArena(ctx: Context, frame: ArenaFrame, portrait: HTMLImageEl
   drawCelebration(ctx, frame);
   // The aiming reticle is drawn last to stay legible over players and effects.
   drawAim(ctx, frame);
-  if (portrait?.complete && portrait.naturalWidth > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(327, 94, 19, 0, Math.PI * 2);
-    ctx.clip();
-    const side = Math.min(portrait.naturalWidth, portrait.naturalHeight);
-    ctx.drawImage(portrait, (portrait.naturalWidth - side) / 2, (portrait.naturalHeight - side) / 2, side, side, 308, 75, 38, 38);
-    ctx.restore();
-    ctx.beginPath();
-    ctx.arc(327, 94, 20, 0, Math.PI * 2);
-    ctx.strokeStyle = "#98dfff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+  const hop = frame.reducedMotion || frame.celebration <= 0 ? 0 : 9 * Math.abs(Math.sin(frame.time * 12));
+  badge(ctx, buddies.bradley, 298, 90, 33);
+  badge(ctx, buddies.nelly, 802, 90 - hop, 33);
   ctx.restore();
 }

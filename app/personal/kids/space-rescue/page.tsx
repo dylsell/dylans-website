@@ -360,6 +360,7 @@ export default function SpaceRescue() {
           id="space-rescue"
           sound={track}
           onStart={start}
+          hint={"Captain Bradley, rescue " + level.rescue + "! Steer left and right."}
           disabled={!loaded || !canvasAvailable}
           record={
             storageAvailable

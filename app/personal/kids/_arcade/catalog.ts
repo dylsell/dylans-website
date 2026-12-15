@@ -1,4 +1,11 @@
 export const games = {
+  golf: {
+    title: "Nelly’s Mini Golf",
+    color: "#00af70",
+    type: "Sports",
+    hint: "Help Nelly! Tap the flag that matches her number.",
+    goals: ["Sink a putt", "Finish 3 holes", "Finish all 5 holes"],
+  },
   "space-rescue": {
     title: "Space Rescue",
     color: "#8746ef",
@@ -10,7 +17,7 @@ export const games = {
     title: "Forest Run",
     color: "#0bb369",
     type: "Adventure",
-    hint: "Jump over logs. Tap again in the air to flip!",
+    hint: "Race through the tree farm! Tap to jump. Tap again to flip!",
     goals: ["Collect 5 stars", "Reach Firefly Creek", "Reach the summit"],
   },
   hockey: {
@@ -45,19 +52,20 @@ export const games = {
     title: "Shape Pop",
     color: "#00aabf",
     type: "Learning",
-    hint: "Pop the matching balloons!",
+    hint: "Pop the matching balloons to dress up as a monster!",
     goals: ["Pop a match", "Match 4 balloons", "Match 8 balloons"],
   },
   animals: {
     title: "Animal Pairs",
     color: "#a64be3",
     type: "Learning",
-    hint: "Flip two cards. Can you find the twins?",
+    hint: "Find Nelly and her friends! Flip two cards to match a pair.",
     goals: ["Find a pair", "Match 3 pairs", "Match 4 pairs"],
   },
 } as const;
 export type GameId = keyof typeof games;
 export const gameIds = Object.keys(games) as GameId[];
+export const maxStars = gameIds.reduce((sum, id) => sum + games[id].goals.length, 0);
 export const home = "/personal/kids";
 
 const progressKey = "bradley-arcade-stars-v1";
@@ -123,3 +131,17 @@ export function earnStars(id: GameId, goals: boolean[]) {
   return bits;
 }
 export const starCount = (mask = 0) => [1, 2, 4].filter((bit) => mask & bit).length;
+
+// The 3 x 3 reveal follows the objects in the illustration. Game order on
+// the home screen can change without moving a piece a child has earned.
+export const picnicPieces = [
+  "space-rescue",
+  "hockey",
+  "shapes",
+  "forest-run",
+  "alphabet",
+  "animals",
+  "golf",
+  "counting",
+  "soccer",
+] as const satisfies readonly GameId[];

@@ -5,10 +5,19 @@ import { useEffect, useState } from "react";
 import { useGoals } from "../_arcade/action";
 import { Choice, Icon } from "../_arcade/ui";
 import { Playground, Pop, Progress, shuffled, useDelay, useRound } from "../_arcade/play";
-import { letters, pictures, phrase, readFound, soundClue, explorePhrase } from "./letters";
+import {
+  playerName,
+  spellName,
+  letters,
+  pictures,
+  phrase,
+  readFound,
+  soundClue,
+  explorePhrase,
+} from "./letters";
 import "./letters.css";
 
-type Mode = "find" | "small" | "sound" | "explore";
+type Mode = "name" | "find" | "small" | "sound" | "explore";
 type Question = { target: string; options: string[] };
 const inks = ["#ed3468", "#148bfd", "#9043e9", "#07ad80", "#fa7327"];
 function makeQuiz(found: string[]): Question[] {
@@ -19,9 +28,32 @@ function makeQuiz(found: string[]): Question[] {
     return { target, options: shuffled([...others, target]) };
   });
 }
+function NameTiles({ count }: { count: number }) {
+  return (
+    <span className="nameTiles" aria-label={playerName.slice(0, count).split("").join(" ")}>
+      {Array.from(playerName, (l, i) => (
+        <span
+          key={i}
+          className={i === count ? "nextTile" : ""}
+          style={i < count ? { backgroundColor: inks[i % inks.length], color: "white" } : undefined}
+        >
+          {l}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function Picture({ letter }: { letter: string }) {
-  return letter === "B" ? (
-    <Image unoptimized src="/bradley/cap.png" width={110} height={110} alt="Bradley" />
+  const art: Record<string, string> = { B: "bradley", N: "nelly", P: "pizza" };
+  return art[letter] ? (
+    <Image
+      unoptimized
+      src={"/arcade/" + art[letter] + ".webp"}
+      width={110}
+      height={110}
+      alt={pictures[letter][0]}
+    />
   ) : (
     <span aria-hidden="true">{pictures[letter][1]}</span>
   );
@@ -30,7 +62,7 @@ function Picture({ letter }: { letter: string }) {
 export default function Alphabet() {
   const round = useRound("alphabet");
   const { sound, playing } = round;
-  const [mode, setMode] = useState<Mode>("find");
+  const [mode, setMode] = useState<Mode>("name");
   const [quiz, setQuiz] = useState<Question[]>([]);
   const [index, setIndex] = useState(0);
   const [found, setFound] = useState<string[]>([]);
@@ -39,6 +71,7 @@ export default function Alphabet() {
   const [solved, setSolved] = useState(false);
   const [peek, setPeek] = useState(false);
   const [selected, setSelected] = useState("");
+  const spelling = mode === "name";
   const explore = mode === "explore";
   const bits = useGoals("alphabet", found.length > 0, found.length >= 5, found.length === letters.length);
   useEffect(() => {
@@ -53,7 +86,7 @@ export default function Alphabet() {
     return "Find the letter " + l + "!";
   }
   function start() {
-    const next = makeQuiz(found);
+    const next = spelling ? spellName() : makeQuiz(found);
     setQuiz(next);
     setUncovered([]);
     setSelected("");
@@ -62,7 +95,9 @@ export default function Alphabet() {
     setSolved(false);
     setPeek(false);
     round.begin();
-    sound.speak(explore ? "Tap a letter to hear it!" : cue(next[0].target));
+    sound.speak(
+      spelling ? "Let’s spell Bradley! Find B!" : explore ? "Tap a letter to hear it!" : cue(next[0].target),
+    );
   }
   function answer(l: string) {
     if (!playing || solved || !letters.includes(l)) return;
@@ -96,7 +131,13 @@ export default function Alphabet() {
   }
   useDelay(playing && solved ? (explore ? 3400 : 1850) : null, () => {
     if (explore || index === quiz.length - 1) {
-      round.finish(explore ? "There you are, Bradley!" : "Five letters! Nice work!");
+      round.finish(
+        spelling
+          ? "B, R, A, D, L, E, Y. Bradley! You spelled your name!"
+          : explore
+            ? "There you are, Bradley!"
+            : "Five letters! Nice work!",
+      );
       return;
     }
     setIndex(index + 1);
@@ -121,25 +162,40 @@ export default function Alphabet() {
   return (
     <Playground
       round={round}
-      score={explore ? uncovered.length + " / 26" : <Progress n={index + Number(solved)} total={5} />}
+      score={
+        spelling ? (
+          <NameTiles count={index + Number(solved)} />
+        ) : explore ? (
+          uncovered.length + " / 26"
+        ) : (
+          <Progress n={index + Number(solved)} total={5} />
+        )
+      }
       bits={bits}
       start={start}
-      result={reveal ? "There you are!" : "Five letters!"}
+      result={spelling ? "That’s your name!" : reveal ? "There you are!" : "Five letters!"}
       detail={
-        reveal ? (
+        spelling ? (
+          <div className="namePrize">
+            <Image unoptimized src="/arcade/bradley.webp" width={110} height={110} alt="Bradley" />
+            <NameTiles count={playerName.length} />
+          </div>
+        ) : reveal ? (
           <Image className="secret" unoptimized src="/bradley.jpg" width={230} height={170} alt="Bradley" />
         ) : (
           found.length + " of 26 letters found"
         )
       }
       hint={
-        explore
-          ? "Tap all the letters to uncover a secret photo."
-          : mode === "sound"
-            ? "Listen to a word and find its letter."
-            : mode === "small"
-              ? "Match a big letter to its little letter."
-              : undefined
+        spelling
+          ? "Pop the letters in your name, Bradley!"
+          : explore
+            ? "Tap all the letters to uncover a secret photo."
+            : mode === "sound"
+              ? "Listen to a word and find its letter."
+              : mode === "small"
+                ? "Match a big letter to its little letter."
+                : undefined
       }
       record={found.length + " of 26 letters found"}
       options={
@@ -147,6 +203,7 @@ export default function Alphabet() {
           label="How to play"
           value={mode}
           options={[
+            ["name", "My name"],
             ["find", "Find it"],
             ["small", "Little letters"],
             ["sound", "Word sounds"],

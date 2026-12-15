@@ -244,28 +244,26 @@ function drawBradley(ctx: Context, game: GameState, time: number, reduced: boole
   const frontKneeX = 5 + swing * 15, frontFootX = 6 - swing * 22;
   line(ctx, [5, -31, frontKneeX, game.grounded ? -19 : -26, frontFootX, game.grounded ? -5 : -16], "#9b9469", 11);
   line(ctx, [frontFootX - 1, game.grounded ? -3 : -14, frontFootX + 9, game.grounded ? -3 : -14], "#314843", 9);
-  // Canvas satchel, navy shirt, and his red explorer scarf.
+  // Blue puffer vest and red sleeves to match his trail outfit.
   rounded(ctx, -23, -65, 23, 32, 7); ctx.fillStyle = "#b7a46e"; ctx.fill();
   rounded(ctx, -24, -53, 9, 16, 3); ctx.fillStyle = "#d8c389"; ctx.fill();
   line(ctx, [-22, -62, -15, -61, -14, -36], "#746946", 3);
-  line(ctx, [-7, -63, -17 - swing * 10, -47, -6 - swing * 10, -42], "#325c67", 9);
+  line(ctx, [-7, -63, -17 - swing * 10, -47, -6 - swing * 10, -42], "#9d2621", 9);
   path(ctx, [-8, -70, 10, -69, 16, -43, 11, -28, -13, -29, -15, -48], "#346474");
-  path(ctx, [-6, -68, 0, -64, 2, -31, -12, -31, -14, -48], "#b6aa74");
-  path(ctx, [8, -68, 10, -63, 15, -39, 12, -31, 5, -32, 5, -62], "#c8ba7c");
-  rounded(ctx, -12, -44, 9, 9, 2); ctx.fillStyle = "#8d875f"; ctx.fill();
+  path(ctx, [-6, -68, 0, -64, 2, -31, -12, -31, -14, -48], "#0e5fba");
+  path(ctx, [8, -68, 10, -63, 15, -39, 12, -31, 5, -32, 5, -62], "#218ef1");
+  rounded(ctx, -12, -44, 9, 9, 2); ctx.fillStyle = "#124687"; ctx.fill();
   line(ctx, [-12, -31, 12, -31], "#685c44", 4);
   rounded(ctx, 0, -33, 5, 4, 1); ctx.fillStyle = "#d8c28d"; ctx.fill();
   const elbow = 13 - swing * 13, hand = 22 - swing * 12;
-  line(ctx, [10, -60, elbow, -46, hand, -50 + swing * 4], "#3b7080", 10);
+  line(ctx, [10, -60, elbow, -46, hand, -50 + swing * 4], "#ef4335", 10);
   ellipse(ctx, hand + 2, -49 + swing * 4, 5, 5.5, "#dfaa7b");
   path(ctx, [-6, -71, -28, -67 + Math.sin(time * 11) * (running ? 3 : 0), -20, -62, -29, -58, -1, -65], "#cc7159");
   line(ctx, [-6, -71, 11, -68], "#e69a76", 6);
   ellipse(ctx, 3, -72, 7, 7, "#d99f71");
   ctx.save(); ctx.translate(4, -78); ctx.rotate(0.09);
   if (portrait?.complete && portrait.naturalWidth) {
-    // Follow the illustrated hair and jaw: no rectangular photo background.
-    ctx.beginPath(); ctx.moveTo(-18, -22); ctx.quadraticCurveTo(-19, -32, -8, -34); ctx.quadraticCurveTo(10, -38, 20, -26); ctx.lineTo(22, -11); ctx.quadraticCurveTo(25, -10, 23, -3); ctx.lineTo(19, 3); ctx.quadraticCurveTo(15, 14, 6, 17); ctx.quadraticCurveTo(-7, 14, -13, 3); ctx.quadraticCurveTo(-17, -3, -18, -14); ctx.closePath(); ctx.clip();
-    ctx.drawImage(portrait, 126, 41, 144, 180, -20, -36, 45, 55);
+    ctx.drawImage(portrait, -42, -46, 75, 68);
   } else {
     ellipse(ctx, 2, -9, 18, 23, "#e9b68a");
     path(ctx, [-16, -10, -19, -24, -11, -34, 6, -36, 19, -28, 21, -14, 12, -25, 5, -21, 6, -29, -6, -20, -6, -27], "#4b3b2b");
@@ -335,7 +333,7 @@ export function createForestRenderer(): (ctx: Context, game: GameState, time: nu
       line(ctx, [signX, 457, signX, 502], p.trunk, 7);
       rounded(ctx, signX - 59, 454, 120, 27, 5); ctx.fillStyle = "#eed7a7"; ctx.fill();
       ctx.fillStyle = "#4e6652"; ctx.font = "700 10px system-ui, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(region === 0 ? "BRADLEY’S TRAIL  →" : region === 1 ? "FIREFLY CREEK  →" : "STARLIGHT SUMMIT  →", signX, 471);
+      ctx.fillText(region === 0 ? "BRADLEY’S TREE FARM  →" : region === 1 ? "FIREFLY CREEK  →" : "STARLIGHT SUMMIT  →", signX, 471, 112);
     }
     drawBear(ctx, game.hearts, cosmeticTime, game.phase === "playing" && !reducedMotion);
     for (const obstacle of game.obstacles) {

@@ -85,20 +85,27 @@ function Munch({ happy }: { happy: boolean }) {
     </svg>
   );
 }
-function Cookie() {
+function Snack({ pizza = false }: { pizza?: boolean }) {
+  if (pizza) return <span className="pizzaSlice" aria-hidden="true" />;
   return <span className="cookie" aria-hidden="true" />;
 }
-type Mode = "feed" | "plates";
+type Mode = "feed" | "pizza" | "plates";
 type Order = { n: number; choices: number[] };
 function orders(mode: Mode): Order[] {
-  const numbers = mode === "feed" ? [1, 2, 3, 4, 5] : shuffled([2, 3, 4, 5, 6]);
+  const numbers = mode !== "plates" ? [1, 2, 3, 4, 5] : shuffled([2, 3, 4, 5, 6]);
   return numbers.map((n) => ({ n, choices: shuffled([n - 1, n, n + 1]) }));
 }
-const ask = (n: number) => "Can I have " + n + (n === 1 ? " cookie?" : " cookies?");
+
 export default function Counting() {
   const round = useRound("counting");
   const { sound, playing } = round;
   const [mode, setMode] = useState<Mode>("feed");
+  const pizza = mode === "pizza";
+  const counting = mode !== "plates";
+  const ask = (n: number) =>
+    "Can I have " +
+    n +
+    (pizza ? (n === 1 ? " slice of pizza?" : " slices of pizza?") : n === 1 ? " cookie?" : " cookies?");
   const [menu, setMenu] = useState<Order[]>([]);
   const [index, setIndex] = useState(0);
   const [eaten, setEaten] = useState<number[]>([]);
@@ -134,7 +141,7 @@ export default function Counting() {
       y: (100 * (rect.y + rect.height / 2 - field.y)) / field.height,
     });
     setEaten([...eaten, i]);
-    const count = mode === "feed" ? eaten.length + 1 : i;
+    const count = counting ? eaten.length + 1 : i;
     sound.chime(count + 2);
     sound.speak(count === order.n ? count + "! Yum!" : String(count));
     if (count === order.n) setHappy(true);
@@ -162,11 +169,13 @@ export default function Counting() {
       bits={bits}
       start={start}
       result="Happy tummy!"
-      detail="Five snacks for Munch!"
+      detail={pizza ? "Five orders at Bradley’s Pizza!" : "Five snacks for Munch!"}
       hint={
-        mode === "feed"
-          ? "Tap the cookies one at a time to feed Munch!"
-          : "Find the plate with the right number of cookies."
+        pizza
+          ? "Bradley’s Pizza! Give Munch one slice at a time."
+          : mode === "feed"
+            ? "Tap the cookies one at a time to feed Munch!"
+            : "Find the plate with the right number of cookies."
       }
       options={
         <Choice<Mode>
@@ -174,6 +183,7 @@ export default function Counting() {
           value={mode}
           options={[
             ["feed", "Feed Munch"],
+            ["pizza", "Pizza time"],
             ["plates", "Pick a plate"],
           ]}
           onChange={setMode}
@@ -183,30 +193,30 @@ export default function Counting() {
       <button className="ask order" aria-label={ask(order.n)} onClick={() => sound.speak(ask(order.n))}>
         <Icon name="sound" />
         <b>{order.n}</b>
-        {mode === "feed" ? (
+        {counting ? (
           Array.from({ length: order.n }, (_, i) => (
             <span className={i >= eaten.length ? "slot" : "slot filled"} key={i}>
-              <Cookie />
+              <Snack pizza={pizza} />
             </span>
           ))
         ) : (
-          <Cookie />
+          <Snack pizza={pizza} />
         )}
       </button>
       <div className={"baker" + (happy ? " happy" : "") + (flight ? " bite" : "")}>
         <Munch happy={happy && !flight} />
       </div>
       <div key={index} className={"snacks " + mode}>
-        {mode === "feed"
+        {counting
           ? Array.from({ length: 5 }, (_, i) => (
               <button
                 className="treat"
-                aria-label={"Feed cookie " + (i + 1)}
+                aria-label={(pizza ? "Feed slice " : "Feed cookie ") + (i + 1)}
                 key={i}
                 disabled={eaten.includes(i)}
                 onClick={(e) => feed(e.currentTarget, i)}
               >
-                <Cookie />
+                <Snack pizza={pizza} />
               </button>
             ))
           : order.choices.map((n) => (
@@ -216,13 +226,13 @@ export default function Counting() {
                 className={"plate " + (wrong === n ? "dim" : "") + (wrong && n === order.n ? "glow" : "")}
                 onClick={(e) => feed(e.currentTarget, n)}
               >
-                {eaten.includes(n) ? <b>{n}</b> : Array.from({ length: n }, (_, i) => <Cookie key={i} />)}
+                {eaten.includes(n) ? <b>{n}</b> : Array.from({ length: n }, (_, i) => <Snack key={i} />)}
               </button>
             ))}
       </div>
       {flight && (
         <span className="flying" style={{ left: flight.x + "%", top: flight.y + "%" }}>
-          <Cookie />
+          <Snack pizza={pizza} />
         </span>
       )}
       {happy && !flight && <div className="yum">Yum!</div>}
