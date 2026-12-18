@@ -1,254 +1,852 @@
-.arcade .golf {
-  background-size: 100% 74%;
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-color: #57a62e;
-  & .fairway {
-    position: absolute;
-    inset: 41% -6% -20%;
-    border-radius: 50% 50% 0 0 / 27% 27% 0 0;
-    border: 1cqmin solid #b4e658;
-    background:
-      radial-gradient(ellipse at 50% 0%, #f5fc8180, #e0f44422 60%, #00784633),
-      repeating-conic-gradient(from 0deg at 50% -36%, #fff1 0deg 7deg, transparent 7deg 14deg),
-      linear-gradient(#8bd442, #2caa4a);
-    box-shadow:
-      0 -1.5cqmin #438931,
-      0 -2cqmin #c2db58;
+.arcade .bh {
+  --pine: #053e35;
+  --ink: #093d34;
+  --cream: #fffbe3;
+  --gold: #ffdf47;
+  width: 100%;
+  height: 100dvh;
+  min-height: 280px;
+  overflow: hidden;
+  position: relative;
+  background: #0c593d;
+  isolation: isolate;
+  touch-action: none;
+  font-family: Fredoka, system-ui, sans-serif;
+  line-height: 1.12;
+}
+.bh {
+  & button,
+  & a {
+    -webkit-touch-callout: none;
   }
-  & .ask.golfCue {
-    position: absolute;
-    top: 3%;
-    min-height: 0;
-    gap: 1.3cqmin;
-    padding: 1cqh 2.7cqmin 1cqh 1.6cqmin;
-    border-radius: 100px;
-    max-width: 96%;
+  & img {
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
-  & .golfCue img {
-    width: 11cqmin;
-    border-radius: 50%;
+  & button:active:not(:disabled),
+  & a:active {
+    translate: 0 2px;
   }
-  & .golfCue b {
-    font: 11cqmin/1 var(--title);
-    color: #5429b4;
+  & :is(button, a, input):focus-visible {
+    outline: 3px solid #ffb42f;
+    outline-offset: 3px;
   }
-  & .golfCue span {
+  & .bhBar,
+  & .bhTools,
+  & .bhRound,
+  & .bhTeal,
+  & .bhGold,
+  & .bhHole,
+  & .bhDock,
+  & .bhPicker,
+  & .bhRows,
+  & .bhRows button,
+  & .bhMini,
+  & .bhPrize,
+  & .bhChampion {
     display: flex;
-    gap: 1cqmin;
-    color: #6c3c23;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
   }
-  & .golfCue span svg {
-    width: 7.1cqmin;
-  }
-  & .golfCue span svg:nth-child(even) {
-    transform: translateY(-12%) rotate(12deg);
-  }
-  & .golfCue span svg:nth-child(odd) {
-    transform: translateY(12%) rotate(-12deg);
-  }
-  & .guide,
-  & .golfTee {
+  & .bhBar {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    z-index: 3;
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    top: max(14px, env(safe-area-inset-top));
+    justify-content: space-between;
     pointer-events: none;
   }
-  & .flag {
-    position: absolute;
-    width: min(26cqw, 27cqh);
-    height: 30%;
-    translate: -50% -90%;
-    display: grid;
-    justify-items: center;
-    align-items: start;
-    border-radius: 17%;
+  & .bhBar > * {
+    pointer-events: auto;
   }
-  & .cup {
+  & .bhTools {
+    gap: 12px;
+  }
+  & .bhRound,
+  & .orb,
+  & .bhTeal,
+  & .bhHole,
+  & .bhDock,
+  & .bhThumb {
+    background: linear-gradient(#116458ed, #034333fa);
+    color: #fffdf2;
+    border: 2px solid #d1ffbeaa;
+    box-shadow:
+      inset 0 1px 0 #fff4,
+      0 3px 0 #012e29,
+      0 5px 11px #001b2166;
+    border-radius: 100px;
+  }
+  & .bhRound,
+  & .orb,
+  & .bhThumb {
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    font: 27px var(--title);
+  }
+  & button > .voiceLabel {
+    background: #073d32;
+    border-color: #d1ffbe;
+  }
+  & .bhThumb {
+    position: relative;
+    overflow: hidden;
+    border-color: #fcffdc;
+  }
+  & .bhThumb img {
+    object-fit: cover;
+  }
+  & .bhTeal {
+    font-size: 18px;
+    min-height: 49px;
+    gap: 7px;
+    padding: 5px 19px;
+  }
+  & .bhGold {
+    font: 24px/1 var(--title);
+    letter-spacing: 0.01em;
+    background: linear-gradient(#fff891 0%, #ffe24b 44%, #ffc41a 93%);
+    color: #442300;
+    text-shadow: 0 1px 0 #fff8a9;
+    border: 2px solid #fff7b7;
+    box-shadow:
+      inset 0 -3px 0 #f9a819,
+      0 4px 0 #b5540d,
+      0 6px 0 #623113,
+      0 9px 11px #04262154;
+    border-radius: 50px;
+    min-height: 53px;
+    padding: 9px 27px;
+    text-transform: uppercase;
+  }
+  & .bhTitle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    isolation: isolate;
+  }
+  & .bhBackdrop {
+    z-index: -2;
+    object-fit: cover;
+    object-position: 54% center;
+    filter: saturate(1.15);
+  }
+  & .bhTitle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(#032b4a6e, #1336230a 29%, #12380815 47%, #00392478 68%, #002d27fa 100%),
+      radial-gradient(ellipse at 50% 43%, transparent 38%, #022d24ad 130%);
+  }
+  & .bhLogo {
+    font: clamp(38px, min(14vw, 10.2dvh), 122px)/0.88 var(--title);
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin-top: max(79px, 12dvh);
+    transform: rotate(-4deg);
+    color: #fffeea;
+    filter: drop-shadow(0 0.07em 0 #00322f) drop-shadow(0 0.045em 0 #f9ffba)
+      drop-shadow(0 0.09em 0.1em #002220ad);
+  }
+  & .bhLogo b,
+  & .bhLogo em {
+    font-weight: 400;
+    font-style: normal;
+    -webkit-text-stroke: 0.12em #063e39;
+    paint-order: stroke fill;
+    text-shadow:
+      0 0.046em 0 #beddbc,
+      0 0.085em 0 #064135;
+  }
+  & .bhLogo em {
+    font-size: 1.26em;
+    color: #ffe941;
+    text-shadow:
+      0 0.056em 0 #f69513,
+      0 0.086em 0 #034336;
+  }
+  & .bhLogo span {
+    font-size: 0.41em;
+    letter-spacing: 0.08em;
+    color: white;
+    line-height: 1;
+    position: relative;
+    border: 0.105em solid #05392d;
+    background: linear-gradient(#ff6556, #dc2d20);
+    border-radius: 60px;
+    padding: 0.14em 0.7em 0.22em;
+    text-shadow: 0 0.065em 0 #a92d22;
+    margin-bottom: -0.12em;
+  }
+  & .bhStart {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+    gap: 22px;
+    padding-bottom: max(4dvh, env(safe-area-inset-bottom));
+  }
+  & .bhMascot {
+    width: min(23dvh, 48vw, 222px);
+    height: auto;
+    margin-bottom: -40px;
+    align-self: center;
+    filter: drop-shadow(0 6px 5px #002d2055);
+    animation: bhFloat 3s ease-in-out infinite;
+  }
+  & .bhPlay {
+    z-index: 1;
+    min-width: 245px;
+    min-height: 72px;
+    font-size: 35px;
+    border-width: 3px;
+  }
+  & .bhByline {
+    color: #f3fadbce;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.13em;
+  }
+  & .bhField {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  & .bhTarget {
+    cursor: crosshair;
+    outline: none;
+  }
+  & .bhTarget:active {
+    cursor: grabbing;
+  }
+  & .bhHole {
+    padding: 5px 20px 6px 13px;
+    gap: 8px;
+    min-height: 48px;
+    border-radius: 22px;
+    line-height: 1.08;
+    text-align: left;
+  }
+  & .bhHole strong {
+    font: 20px/1.05 var(--title);
+  }
+  & .bhHole small {
+    display: block;
+    color: #fff2a2;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  & .bhHud .bhHole {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  & .bhBottom {
+    position: absolute;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+    max-width: calc(100% - 20px);
+    width: 416px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  & .bhMessage {
+    text-align: center;
+  }
+  & .bhMessage button {
+    pointer-events: auto;
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid #fff;
+    padding: 7px 14px;
+    box-shadow: 0 3px 6px #04271980;
+    border-radius: 20px;
+  }
+  & .bhDock {
+    padding: 8px 9px;
+    gap: 15px;
+    pointer-events: auto;
+    min-height: 68px;
+  }
+  & .bhDog {
+    flex: none;
+    width: 49px;
+    height: 49px;
+    border: 2px solid white;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  & .bhPower {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+  }
+  & .bhPower label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+  & .bhPower b {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  & input {
+    appearance: none;
+    width: 100%;
+    cursor: pointer;
+    display: block;
+    margin: 0;
+    height: 26px;
+    background: transparent;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  & input::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, #3ee8bf, #adf344 40%, #ffdf29 70%, #fc753f);
+    height: 11px;
+    border-radius: 12px;
+    box-shadow: 0 0 0 2px #002d24;
+  }
+  & input::-webkit-slider-thumb {
+    appearance: none;
+    width: 19px;
+    height: 23px;
+    border-radius: 7px;
+    background: white;
+    box-shadow: 0 2px 2px #023e29a6;
+    border: 2px solid #0c362c;
+    margin-top: -6px;
+  }
+  & input::-moz-range-track {
+    background: linear-gradient(90deg, #3ee8bf, #adf344 40%, #ffdf29 70%, #fc753f);
+    height: 11px;
+    border-radius: 12px;
+  }
+  & input::-moz-range-thumb {
+    width: 18px;
+    height: 23px;
+    border-radius: 7px;
+    background: white;
+    border: 2px solid #0c362c;
+  }
+  & .bhPutt {
+    font-size: 24px;
+    padding: 7px 19px;
+    min-height: 44px;
+    margin-bottom: 5px;
+  }
+  & .bhSheet {
+    margin: auto;
+    max-width: min(94vw, 456px);
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 26px;
+    background: var(--cream);
+    color: var(--pine);
+    border: 3px solid #fff5c7;
+    box-shadow:
+      0 0 0 4px #09493b,
+      0 14px 40px #012c27a8;
+    text-align: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  & .bhSheet::backdrop {
+    background: #002520a6;
+    backdrop-filter: blur(4px);
+  }
+  & .bhSheet[open] {
+    animation: bhUp 0.24s cubic-bezier(0.23, 0.8, 0.32, 1.2) both;
+  }
+  & .bhSheet.bhWide {
+    max-width: min(95vw, 560px);
+  }
+  & .bhPaper {
+    --pad: clamp(13px, 4vw, 22px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--pad);
+    gap: 14px;
+  }
+  & .bhX {
+    position: absolute;
+    top: 10px;
+    right: 11px;
+    z-index: 2;
+    min-width: 37px;
+    width: 37px;
+    height: 37px;
+  }
+  & .bhPaper h2 {
+    font: clamp(26px, 6vw, 36px)/1 var(--title);
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  & .bhPaper p {
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.3;
+    text-wrap: pretty;
+    max-width: 32em;
+  }
+  & .bhPaper .bhGold {
+    margin: 1px auto 7px;
+    min-width: 60%;
+  }
+  & .bhRows {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  & .bhRows button,
+  & .bhText {
+    min-height: 40px;
+    font-size: 16px;
+    font-weight: 600;
+    gap: 5px;
+    color: #105646;
+    border-radius: 22px;
+    background: #deefcf;
+    padding: 8px 12px;
+  }
+  & .bhPhoto {
+    width: calc(100% + var(--pad) * 2);
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+    position: relative;
+    overflow: hidden;
+  }
+  & .bhPhoto img {
+    width: 100%;
+    height: auto;
+  }
+  & .bhPhoto div {
     position: absolute;
     bottom: 0;
-    width: 60%;
-    height: 19%;
-    background: #123632;
-    border: 0.6cqmin solid #ebffb6;
-    box-shadow:
-      inset 0 1.1cqmin #05241d,
-      0 0.7cqmin #47852677;
-    border-radius: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    padding: 34px 16px 13px;
+    background: linear-gradient(transparent, #022e1fe6);
+    font-size: 16px;
   }
-  & .pin {
-    position: absolute;
-    bottom: 11%;
-    height: 90%;
-    width: 6%;
-    background: linear-gradient(90deg, #888ab3, white 47%, #a0bdd5);
+  & .bhPrize {
+    text-align: left;
+    gap: 15px;
+  }
+  & .bhPrize img {
+    border-radius: 50%;
+    box-shadow: 0 3px 0 #c57823;
+  }
+  & .bhPrize p {
+    margin-top: 4px;
+    font-size: 17px;
+  }
+  & .bhMap {
+    width: 100%;
+    height: clamp(186px, 37dvh, 336px);
+    max-height: 65vw;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+  }
+  & .bhMap svg {
+    width: 100%;
+    height: 100%;
+  }
+  & .bhPicker {
+    width: 100%;
+    justify-content: space-between;
+  }
+  & .bhPicker strong {
+    font: 23px/1 var(--title);
+  }
+  & .bhPicker small {
+    display: block;
+    font-size: 15px;
+    margin-top: 3px;
+    color: #4f7157;
+  }
+  & .bhPicker button:last-child svg {
+    transform: rotate(180deg);
+  }
+  & .bhMini {
+    text-align: left;
+    width: 100%;
+  }
+  & .bhMini img {
+    width: 36%;
     border-radius: 10px;
+    flex: none;
+    object-fit: cover;
   }
-  & .flag b {
+  & .bhMini p {
+    font-size: 16px;
+  }
+  & .bhCredits {
+    font-size: 12px;
+    font-weight: 500;
+    color: #4c6452;
+    line-height: 1.3;
+  }
+  & .bhCredits a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  & .bhScores {
+    width: 100%;
+    table-layout: fixed;
+    font-size: clamp(13px, 3.8vw, 19px);
+    border-collapse: separate;
+    border-spacing: 0 2px;
+  }
+  & .bhScores caption {
+    text-align: left;
+    margin-bottom: 4px;
+    font-size: 17px;
+  }
+  & .bhScores th {
+    font-weight: 600;
+  }
+  & .bhScores td,
+  & .bhScores th {
+    background: #e2f2cf;
+    height: 28px;
+  }
+  & .bhScores th:first-child,
+  & .bhScores :is(th, td):last-child {
+    width: 12%;
+  }
+  & .bhScores thead th {
+    background: var(--pine);
+    color: white;
+  }
+  & .bhScores thead button {
+    width: 100%;
+    height: 35px;
+  }
+  & .bhScores .bhUnder {
+    color: white;
+    background: #167369;
+  }
+  & .bhChampion {
+    font: 26px var(--title);
+    padding-right: 20px;
+  }
+  & .bhHow {
+    width: 100%;
+    height: 140px;
+    border-radius: 19px;
+    background: repeating-linear-gradient(#8ed042 0 16px, #98d840 16px 32px);
     position: relative;
     display: grid;
     place-items: center;
-    width: 93%;
-    height: 62%;
-    background: linear-gradient(#ffffff35, transparent 54%, #31125e25), var(--flag);
-    font: min(12cqh, 16cqw)/1 var(--title);
-    text-shadow: 0 0.06em #31023a66;
-    border: 0.62cqmin solid #fff;
-    border-radius: 12% 24% 24% 12% / 17% 50% 50% 17%;
-    box-shadow:
-      inset 0 -0.6cqmin #280d872f,
-      0 0.95cqmin color-mix(in srgb, var(--flag), #1a0647 44%),
-      0 1.85cqmin 1.5cqmin #0e430555;
-    transition: scale 0.14s;
   }
-  & .flag:is(:focus-visible, :hover) b {
-    scale: 1.09;
-  }
-  & .flag.glow b {
-    animation: arcPulse 0.55s ease-out alternate infinite;
-  }
-  & .flag.sunk b {
-    background: #ffcb23;
-    color: #3a1959;
-  }
-  & .golfBall {
-    position: absolute;
-    top: 86%;
-    left: var(--tee);
-    translate: -50% -78%;
-    width: 12cqmin;
-    aspect-ratio: 1;
+  & .bhRoll {
+    width: 29px;
+    height: 29px;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 36% 28%, #fff, #fff4 33%, #7d94bc66 66%, #465295),
-      radial-gradient(ellipse at center, #b0c0da 20%, #fff 50%) 0 0/16% 16%,
-      white;
-    box-shadow:
-      inset 0 0.45cqmin 0.5cqmin white,
-      0 0.8cqmin 0.4cqmin #20501a75,
-      0.5cqmin 1.2cqmin 2cqmin #3367178f;
+    background: radial-gradient(circle at 40% 30%, white, #f2faff 42%, #86adce);
+    box-shadow: 0 3px 2px #01472b77;
+    animation: bhRoll 2.1s infinite;
   }
-  & .putter {
+  & .bhHow span {
+    font-size: 35px;
+    line-height: 1;
+    color: white;
+    text-shadow: 0 2px 3px #235514;
     position: absolute;
-    left: var(--tee);
-    top: 86%;
-    width: 17cqmin;
-    height: 5cqmin;
-    translate: -50% 0.7cqmin;
-    border-radius: 1.2cqmin;
-    background: linear-gradient(#526691, #c8e9ff 28%, #6b82aa 33%, #263469 75%, #5cb8ee);
-    border: 0.42cqmin solid #203053;
-    box-shadow: 0 1cqmin 1cqmin #1a520a99;
-  }
-  & .putter i {
-    position: absolute;
-    left: 8%;
-    top: 35%;
-    width: 2cqmin;
-    height: 40cqmin;
-    background: linear-gradient(90deg, #2b4d8c, #ddfaff, #395d8f);
-    transform-origin: top;
-    rotate: 46deg;
-    border-radius: 1cqmin;
-  }
-  & .putting .putter {
-    animation: swingClub 0.5s both;
-  }
-  & .putting .golfBall {
-    top: var(--depth);
-    left: var(--end);
-    transform: scale(0.55);
-    animation: rollPutt 0.65s 0.16s cubic-bezier(0.18, 0.48, 0.34, 1) both;
-  }
-  & .rebound .golfBall {
-    animation: rollPutt 0.66s ease-out reverse both;
-  }
-  & .win .putter {
-    visibility: hidden;
-  }
-  & .win .golfBall {
-    scale: 0;
-    transition: scale 0.15s;
-  }
-  & .highPaw {
-    pointer-events: none;
-    position: absolute;
-    bottom: 2%;
-    display: flex;
-    align-items: center;
-    gap: 2cqmin;
-    animation: arcIn 0.35s ease-out;
-  }
-  & .highPaw img {
-    width: 28cqmin;
-    filter: drop-shadow(0 0.8cqmin 0.4cqmin #264f1e55);
-  }
-  & .highPaw svg {
-    width: 7cqmin;
-    height: auto;
-  }
-  @container (aspect-ratio < 1) {
-    & .fairway {
-      top: 39%;
-    }
-    & .flag {
-      height: 27%;
-      width: 29%;
-    }
-    & .flag b {
-      height: 54%;
-      font-size: min(11cqh, 17cqw);
-    }
-    & .golfCue img {
-      width: 14cqw;
-    }
-    & .golfCue span svg {
-      width: 8.5cqw;
-    }
-    & .golfBall {
-      width: 16cqw;
-    }
-    & .putter {
-      width: 23cqw;
-      height: 7cqw;
-    }
-    & .highPaw img {
-      width: min(41cqw, 31cqh);
-    }
+    animation: bhPull 2.1s infinite;
   }
 }
-.arcade .golfPrize {
-  display: grid;
-  place-items: center;
-  gap: 4px;
-  & img {
-    width: min(25dvh, 175px);
+@keyframes bhRoll {
+  0%,
+  56% {
+    transform: translateY(2px);
   }
-  @media (max-height: 540px) {
-    display: flex;
+  85%,
+  100% {
+    transform: translateY(-49px);
   }
 }
-@keyframes rollPutt {
+@keyframes bhPull {
+  0% {
+    transform: translateY(9px);
+  }
+  55% {
+    transform: translateY(48px);
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+}
+@keyframes bhUp {
   from {
-    left: var(--tee);
-    top: 86%;
-    transform: scale(1) rotate(-420deg);
-  }
-  to {
-    left: var(--end);
-    top: var(--depth);
-    transform: scale(0.55);
+    opacity: 0.3;
+    transform: scale(0.94) translateY(14px);
   }
 }
-@keyframes swingClub {
-  20% {
-    transform: translateY(68%);
+@keyframes bhFloat {
+  50% {
+    transform: translateY(-5px) rotate(3deg);
   }
-  46% {
-    transform: translateY(-130%);
+}
+@media (max-width: 540px) {
+  .bh {
+    & .bhHud .bhHole {
+      left: calc(50% - 23px);
+      padding: 6px 11px;
+      gap: 6px;
+    }
+    & .bhHole strong {
+      font-size: 17px;
+    }
+    & .bhHole small {
+      font-size: 14px;
+    }
+    & .bhHud .bhTools {
+      gap: 7px;
+    }
+    & .bhHud .orb,
+    & .bhHud .bhRound,
+    & .bhHud .bhThumb {
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
+    }
+    & .bhTeal {
+      padding: 6px 12px;
+      font-size: 16px;
+    }
+    & .bhRows button {
+      padding: 7px 9px;
+      font-size: 15px;
+    }
   }
-  to {
-    transform: translateY(0);
+}
+@media (max-width: 370px) {
+  .bh {
+    & .bhHole svg {
+      display: none;
+    }
+    & .bhHole strong {
+      font-size: 15px;
+    }
+    & .bhHole small {
+      font-size: 13px;
+    }
+    & .bhPower label {
+      font-size: 14px;
+    }
+    & .bhPutt {
+      padding-inline: 12px;
+    }
+    & .bhPicker strong {
+      font-size: 19px;
+    }
+    & .bhRows {
+      gap: 5px;
+    }
+    & .bhTeal {
+      font-size: 14px;
+      padding: 6px 9px;
+    }
+  }
+}
+@media (max-height: 680px) {
+  .bh {
+    & .bhLogo {
+      margin-top: max(59px, 9dvh);
+    }
+    & .bhStart {
+      gap: 17px;
+    }
+    & .bhPlay {
+      font-size: 29px;
+      min-height: 56px;
+    }
+    & .bhMascot {
+      height: 22dvh;
+      width: auto;
+      margin-bottom: -30px;
+    }
+    & .bhMessage button {
+      font-size: 14px;
+      margin-bottom: 5px;
+      padding: 5px 10px;
+    }
+    & .bhPaper {
+      gap: 10px;
+    }
+    & .bhPhoto img {
+      max-height: 37dvh;
+      object-fit: cover;
+    }
+    & .bhMini p {
+      font-size: 14px;
+    }
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .bh {
+    & .bhTitle {
+      flex-direction: row;
+      justify-content: space-evenly;
+      padding: 25px 2% 0;
+    }
+    & .bhLogo {
+      margin: 0;
+      font-size: clamp(24px, 6.4vw, 12dvh);
+    }
+    & .bhStart {
+      gap: 13px;
+      align-self: center;
+      padding: 0;
+    }
+    & .bhTeal {
+      font-size: 14px;
+      min-height: 38px;
+      padding: 4px 8px;
+    }
+    & .bhByline {
+      font-size: 10px;
+    }
+    & .bhMascot {
+      height: 29dvh;
+      margin-bottom: -24px;
+    }
+    & .bhPlay {
+      font-size: 24px;
+      min-height: 47px;
+      min-width: 195px;
+    }
+    & .bhHud {
+      top: 5px;
+    }
+    & .bhHud .bhRound,
+    & .bhHud .bhThumb,
+    & .bhHud .orb {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+    }
+    & .bhHud .bhHole {
+      min-height: 36px;
+      padding: 3px 14px;
+    }
+    & .bhHud .bhHole strong {
+      font-size: 16px;
+    }
+    & .bhHud .bhHole small {
+      font-size: 12px;
+    }
+    & .bhBottom {
+      bottom: 6px;
+      width: 320px;
+    }
+    & .bhDock {
+      min-height: 0;
+      padding: 2px 7px;
+      gap: 11px;
+    }
+    & .bhPower label {
+      font-size: 12px;
+    }
+    & .bhDog {
+      width: 37px;
+      height: 37px;
+    }
+    & .bhPutt {
+      font-size: 17px;
+      min-height: 33px;
+      padding: 5px 15px;
+    }
+    & .bhMessage button {
+      position: absolute;
+      left: calc(100% + 10px);
+      bottom: 0;
+      width: min(23vw, 170px);
+      font-size: 12px;
+    }
+    & .bhPaper .bhGold {
+      min-height: 43px;
+      font-size: 20px;
+    }
+    & .bhSheet:has(.bhPhoto) .bhPaper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      justify-items: center;
+    }
+    & .bhSheet:has(.bhPhoto) {
+      max-width: 620px;
+    }
+    & .bhPhoto {
+      grid-row: 1/5;
+      grid-column: 1;
+      margin: 0;
+      width: 100%;
+      border-radius: 13px;
+    }
+    & .bhPhoto div {
+      font-size: 13px;
+      padding: 25px 6px 7px;
+    }
+    & .bhSheet:has(.bhPhoto) .bhCredits {
+      grid-column: 1/-1;
+    }
+    & .bhSheet:has(.bhPhoto) .bhPaper p {
+      font-size: 15px;
+    }
+    & .bhSheet:has(.bhPhoto) .bhPaper h2 {
+      font-size: 24px;
+    }
+    & .bhSheet:has(.bhPhoto) .bhX {
+      right: 4px;
+      top: 4px;
+    }
+    & .bhSheet:has(.bhPhoto) .bhRows button {
+      font-size: 13px;
+    }
+    & .bhSheet:has(.bhPhoto) .bhPaper .bhGold {
+      padding-inline: 14px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bh * {
+    animation: none !important;
   }
 }
