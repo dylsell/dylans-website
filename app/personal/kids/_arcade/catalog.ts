@@ -7,7 +7,7 @@ export const games = {
     goals: ["Collect 4 slices", "Make a whole pizza", "Reach Rocket Reef"],
   },
   golf: {
-    title: "Nelly’s Mini Golf",
+    title: "Nellie’s Mini Golf",
     color: "#00af70",
     type: "Sports",
     hint: "Pull back to aim. Let go to putt!",
@@ -18,7 +18,7 @@ export const games = {
     color: "#8746ef",
     type: "Adventure",
     hint: "Steer left and right. Catch three stars for a rainbow boost!",
-    goals: ["Power up your ship", "Rescue Nelly", "Bring everyone home"],
+    goals: ["Power up your ship", "Rescue Nellie", "Bring everyone home"],
   },
   "forest-run": {
     title: "Forest Run",
@@ -66,7 +66,7 @@ export const games = {
     title: "Animal Pairs",
     color: "#a64be3",
     type: "Learning",
-    hint: "Find Nelly and her friends! Flip two cards to match a pair.",
+    hint: "Find Nellie and her friends! Flip two cards to match a pair.",
     goals: ["Find a pair", "Match 3 pairs", "Match 4 pairs"],
   },
 } as const;

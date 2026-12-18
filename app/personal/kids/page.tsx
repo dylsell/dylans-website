@@ -99,13 +99,13 @@ export default function KidsHub() {
           </h1>
           <button
             className="buddy"
-            aria-label="Say hi to Nelly"
+            aria-label="Say hi to Nellie"
             onClick={() => {
               sound.chime(7, 5, 8);
-              sound.speak("Woof, woof! It’s Nelly! Let’s go play mini golf!");
+              sound.speak("Woof, woof! It’s Nellie! Let’s go play mini golf!");
             }}
           >
-            <Image unoptimized priority src="/arcade/nelly.webp" alt="" width={108} height={108} />
+            <Image unoptimized priority src="/arcade/nellie.webp" alt="" width={108} height={108} />
             <Star />
           </button>
         </div>

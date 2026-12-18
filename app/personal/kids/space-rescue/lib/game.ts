@@ -8,7 +8,7 @@ export const WORLD = {
 } as const;
 
 export const LEVELS = [
-  { rescue: "Nelly", relation: "your dog", sector: "Moon Meadow", bossName: "The Snack Snatcher", weapon: "Soccer Sparks", color: "#7bf3bd" },
+  { rescue: "Nellie", relation: "your dog", sector: "Moon Meadow", bossName: "The Snack Snatcher", weapon: "Soccer Sparks", color: "#7bf3bd" },
   { rescue: "Logan", relation: "your brother", sector: "Goal Galaxy", bossName: "The Goal Gobbler", weapon: "Twin Kick", color: "#79c9ff" },
   { rescue: "Dylan", relation: "your dad", sector: "Diamond Drift", bossName: "The Grand Slam Saucer", weapon: "Baseball Burst", color: "#ffad86" },
   { rescue: "Beth", relation: "your mom", sector: "Home Star", bossName: "The Cosmic Crown", weapon: "All-Star Blaster", color: "#c8a0ff" },

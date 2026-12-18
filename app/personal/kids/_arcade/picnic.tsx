@@ -16,13 +16,13 @@ const spots = [
   { name: "heart", x: 77, y: 0, w: 21, h: 25 },
   { name: "soccer ball", x: 82, y: 65, w: 18, h: 25 },
   { name: "green hat", x: 28, y: 12, w: 20, h: 21 },
-  { name: "Nelly", x: 59, y: 30, w: 23, h: 38 },
+  { name: "Nellie", x: 59, y: 30, w: 23, h: 38 },
   { name: "basket", x: 54, y: 68, w: 26, h: 32 },
   { name: "Munch", x: 10, y: 37, w: 23, h: 48 },
 ];
 
 function clue(name: string) {
-  return name === "Nelly" || name === "Munch" ? name : "the " + name;
+  return name === "Nellie" || name === "Munch" ? name : "the " + name;
 }
 
 function SpotClue({ spot }: { spot: (typeof spots)[number] }) {
@@ -133,7 +133,7 @@ export function Picnic({ stars, sound }: { stars: Stars; sound: Sound }) {
                 unoptimized
                 fill
                 src="/arcade/picnic.webp"
-                alt="Bradley and Nelly high-five at a picnic with Munch."
+                alt="Bradley and Nellie high-five at a picnic with Munch."
               />
               {!complete &&
                 pieces.map((id) =>

@@ -162,7 +162,7 @@ function rescuePortrait(ctx: Context, level: number) {
   if (level === 2) baseball(ctx, 17, 25, 10);
   if (level === 3) star(ctx, 17, 24, 10, CREAM);
 }
-function rescuePod(ctx: Context, level: number, t: number, saved: boolean, nelly: HTMLImageElement) {
+function rescuePod(ctx: Context, level: number, t: number, saved: boolean, nellie: HTMLImageElement) {
   const x = 877, y = 55 + Math.sin(t * 1.4) * 2;
   ctx.save(); ctx.translate(x, y); ctx.scale(0.8, 0.8);
   ellipse(ctx, 0, 55, 35, 6, "#060f202e");
@@ -171,7 +171,7 @@ function rescuePod(ctx: Context, level: number, t: number, saved: boolean, nelly
   round(ctx, -38, -42, 76, 86, 31, "#afc8d7");
   round(ctx, -33, -37, 66, 76, 26, "#233950");
   ctx.save(); round(ctx, -32, -36, 64, 74, 26, "#284156"); ctx.clip();
-  if (level === 0 && nelly.complete && nelly.naturalWidth) ctx.drawImage(nelly, -33, -36, 66, 66);
+  if (level === 0 && nellie.complete && nellie.naturalWidth) ctx.drawImage(nellie, -33, -36, 66, 66);
   else rescuePortrait(ctx, level);
   polygon(ctx, [-32, -37, -18, -37, 28, 38, 15, 38], "#edf7ff0e"); ctx.restore();
   round(ctx, -37, 29, 74, 19, 7, saved ? MINT : COLORS[level]);
@@ -338,7 +338,7 @@ export function createSpaceRenderer(): (ctx: Context, game: GameState, time: num
         ellipse(ctx, x, y, 1.5, 1.5, "#c4e6e844");
       }
     }
-    rescuePod(ctx, level, t, game.phase === "rescued" || game.phase === "won", buddies.nelly);
+    rescuePod(ctx, level, t, game.phase === "rescued" || game.phase === "won", buddies.nellie);
     for (const a of game.aliens) alien(ctx, a.x, a.y, a.radius, a.kind, t, a.hp);
     boss(ctx, game, t, reducedMotion);
     for (const shot of game.shotsPlayer) {
