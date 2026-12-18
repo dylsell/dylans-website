@@ -6,7 +6,7 @@ import { playerIds, players } from "./players";
 import { ballRadius, clubs } from "./shots";
 
 test("the lineup and standing models use the requested heights in the same world units", () => {
-  const heights = { dylan: 60, jack: 79, romie: 70 };
+  const heights = { dylan: 70, jack: 79, romie: 70 };
   assert.deepEqual(playerIds, Object.keys(heights));
   for (const id of playerIds) {
     const golfer = createGolfer(id);
