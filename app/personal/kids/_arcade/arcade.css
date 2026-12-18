@@ -1382,3 +1382,22 @@ body:has(.arcade)::after {
     }
   }
 }
+
+/* Keep the generated voice disclosure beside the speaker, even on direct game links. */
+.arcade button:has(> .voiceLabel) {
+  position: relative;
+}
+.arcade button > .voiceLabel {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 650 11px/1.3 Fredoka, sans-serif;
+  color: white;
+  text-shadow: none;
+  white-space: nowrap;
+  background: #142361;
+  border: 1px solid #96c9ff;
+  border-radius: 8px;
+  padding: 0 4px;
+}

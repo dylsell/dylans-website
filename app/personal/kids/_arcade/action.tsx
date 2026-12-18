@@ -16,18 +16,19 @@ export function useAction(
   phase: string,
 ) {
   const sound = useSound(id);
-  const { muted, stopMusic } = sound;
+  const { muted, stopMusic, hush } = sound;
 
   useEffect(() => {
     audio.current?.setMuted(muted);
   }, [audio, muted, phase]);
   useEffect(() => {
+    if (phase === "ready" || phase === "lobby") hush();
     if (phase !== "playing") stopMusic();
     else {
       canvas.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-  }, [phase, canvas, stopMusic]);
+  }, [phase, canvas, stopMusic, hush]);
   function onMute(value: boolean) {
     audio.current?.setMuted(value);
     if (!value) audio.current?.unlock();
