@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { games, home, readStars, starCount, type GameId } from "./catalog";
-import { useSound } from "./sound";
+import { useInstruction, useSound } from "./sound";
 
 const paths = {
   back: "M20 12H4m7-7-7 7 7 7",
@@ -215,6 +215,7 @@ export function Lobby({
   }, [id]);
   const game = games[id];
   const prompt = hint ?? game.hint;
+  useInstruction(sound, prompt);
   return (
     <section className="lobby">
       <div className="poster">

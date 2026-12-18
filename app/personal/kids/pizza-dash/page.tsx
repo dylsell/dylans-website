@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { home } from "../_arcade/catalog";
 import { Icon, Star, Burst } from "../_arcade/ui";
-import { useSound } from "../_arcade/sound";
+import { useInstruction, useSound } from "../_arcade/sound";
 import { boostTime, kits, zoneLength, zones, type Direction } from "./run";
-import { controller, initial } from "./controller";
+import { controller, dashInstructions, initial } from "./controller";
 import s from "./dash.module.css";
 
 function Pizza({ slices }: { slices: number }) {
@@ -143,6 +143,7 @@ export default function PizzaDash() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof controller> | null>(null);
   const sound = useSound("pizza-dash");
+  useInstruction(sound, dashInstructions);
   const { speak, hush, music, muted } = sound;
   useEffect(() => {
     const c = controller(canvas.current!, set, speak, hush);

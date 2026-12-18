@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { games, hasPicnicPiece, home, picnicPieces as pieces, type Stars } from "./catalog";
 import { Burst, Icon, type Sound } from "./ui";
+import { useInstruction } from "./sound";
 import { shuffled } from "./shuffle";
 import "./picnic.css";
 
@@ -70,6 +71,7 @@ export function Picnic({ stars, sound }: { stars: Stars; sound: Sound }) {
   const complete = n === pieces.length;
   const target = hunt[index];
   const prompt = "Pick a picture and win a star to reveal that piece!";
+  useInstruction(sound, prompt);
   function start() {
     const order = shuffled(spots).slice(0, 5);
     setHunt(order);

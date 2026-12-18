@@ -158,6 +158,43 @@ test("muted or hidden games skip warmups and hidden responses stay silent", asyn
   assert.deepEqual(h.spoken, []);
 });
 
+test("the visible menu prompt downloads once and a quick tap waits for that same clip", async (t) => {
+  const h = harness(t);
+  const prompt = "Move your gloves to catch the ball. Six saves win the cup!";
+  h.voice.prepareInstruction(prompt);
+  assert.deepEqual(h.played, []);
+  assert.equal(h.requests.length, 1);
+  const first = h.voice.say(prompt, h.context, "soccer");
+  assert.equal(h.requests.length, 1);
+  assert.equal([...h.timers.values()][0].delay, 3800);
+  h.reply(0, 11);
+  await first;
+  assert.deepEqual(h.played, [11]);
+  assert.deepEqual(h.spoken, []);
+  const direction = h.voice.say("High left", h.context, "soccer");
+  assert.equal([...h.timers.values()][0].delay, 150);
+  h.reply(1, 12);
+  await direction;
+  assert.deepEqual(h.played, [11, 12]);
+});
+
+test("hidden menus do not load instructions and a newer cue cancels slow help", async (t) => {
+  const h = harness(t);
+  const prompt = "Find the letter and pop its bubble!";
+  h.doc.hidden = true;
+  h.voice.prepareInstruction(prompt);
+  assert.equal(h.requests.length, 0);
+  h.doc.hidden = false;
+  h.voice.prepareInstruction(prompt);
+  const help = h.voice.say(prompt, h.context, "alphabet");
+  const cue = h.voice.say("Find the letter A!", h.context, "alphabet");
+  h.reply(1, 14);
+  h.reply(0, 13);
+  await Promise.all([help, cue]);
+  assert.deepEqual(h.played, [14]);
+  assert.deepEqual(h.spoken, []);
+});
+
 test("a provider outage uses device speech and backs off subsequent requests", async (t) => {
   const h = harness(t);
   // Keep the module's cooldown in the past once the test clock is restored.

@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } 
 import { Icon, Rating, SoundButton, Star } from "../_arcade/ui";
 import { useGoals } from "../_arcade/action";
 import { home, games } from "../_arcade/catalog";
-import { useSound } from "../_arcade/sound";
+import { useInstruction, useSound } from "../_arcade/sound";
 import { GolfAudio } from "./audio";
 import { holes, course, photo, tour, surface } from "./course";
 import { controller } from "./controller";
@@ -201,6 +201,7 @@ function ScoreTable({ card, select }: { card: Card; select: (i: number) => void 
 }
 export default function MiniGolf() {
   const sound = useSound("golf");
+  useInstruction(sound, games.golf.hint);
   const { hush } = sound;
   const [audio] = useState(() => new GolfAudio());
   const [card, setCard] = useState(fresh);

@@ -3,6 +3,8 @@ import { Run, zoneLength, zones, kits, type Direction, type Event } from "./run"
 import { earnStars, readStars } from "../_arcade/catalog";
 import type { createRenderer } from "./render";
 
+export const dashInstructions =
+  "Swipe left or right to dodge. Up to jump. Down to slide. Find eight slices for a pizza boost!";
 const key = "bradley-pizza-dash-v1";
 type Profile = { best: number; coins: number; kit: number };
 function loadProfile(): Profile {
@@ -275,8 +277,7 @@ export function controller(
     quiet();
     if (to === "locker" || to === "help") back = screen;
     screen = to;
-    if (to === "help")
-      speak("Swipe left or right to dodge. Up to jump. Down to slide. Find eight slices for a pizza boost!");
+    if (to === "help") speak(dashInstructions);
     paint();
   }
   function close() {
