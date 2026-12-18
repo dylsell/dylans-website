@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { type PlayerId, players } from "./players";
 
 type Kit = (typeof players)[PlayerId];
@@ -110,6 +111,11 @@ class Part {
     const g = new THREE.BoxGeometry(x, y, z);
     g.rotateZ(tilt).rotateY(yaw).translate(center.x, center.y, center.z);
     this.add(g, c);
+  }
+
+  rounded(c: number, center: Point, x: number, y: number, z: number, radius: number) {
+    const g = new RoundedBoxGeometry(x, y, z, 2, radius);
+    this.add(g.translate(center.x, center.y, center.z), c);
   }
 
   line(c: number, a: Point, b: Point, r: number, end = r, sides = 8) {
@@ -377,6 +383,83 @@ function fingers(p: Part, c: number, s: number) {
   p.oval(c, v(0.003, 0.045 * s - 0.03, -0.034 * s), 0.019, 0.043, 0.016, -0.35);
 }
 
+// Each clubhouse grip is modeled around the object it holds. The wrist is
+// the local origin and the front of the lineup faces +X.
+function phone(skin: number) {
+  const p = new Part();
+  p.oval(skin, v(0.025, 0.025), 0.036, 0.065, 0.05, -0.28);
+  const frame = 0xa2bbd2;
+  p.rounded(frame, v(0.059, 0.073), 0.021, 0.215, 0.112, 0.01);
+  p.rounded(0x080e18, v(0.065, 0.073), 0.019, 0.212, 0.109, 0.009);
+  p.rounded(0x208ddd, v(0.07, 0.073), 0.012, 0.192, 0.093, 0.005);
+  // Lit display, camera cutout, dock and app icons.
+  p.rounded(0x091825, v(0.077, 0.159), 0.003, 0.009, 0.033, 0.0015);
+  p.box(0xe2f6ff, v(0.077, -0.016), 0.003, 0.004, 0.033);
+  const apps = [0xf8fbff, 0x063366, 0xffaa27, 0x26e396, 0xec507a, 0xe4ffff];
+  apps.forEach((c, i) => {
+    p.rounded(
+      c,
+      v(0.077, 0.055 - Math.floor(i / 3) * 0.032, ((i % 3) - 1) * 0.028),
+      0.007,
+      0.021,
+      0.021,
+      0.003,
+    );
+  });
+  p.box(0xb5f6ff, v(0.077, 0.113), 0.002, 0.005, 0.056);
+  p.box(0xeafaff, v(0.077, 0.102), 0.002, 0.005, 0.034);
+  for (let i = 0; i < 4; i++) {
+    const y = 0.076 - i * 0.023;
+    p.line(skin, v(0.029, y - 0.008, 0.035), v(0.064, y, 0.054), 0.012, 0.01);
+    p.oval(skin, v(0.068, y, 0.05), 0.014, 0.011, 0.009);
+  }
+  p.line(skin, v(0.022, 0, -0.024), v(0.066, 0.048, -0.053), 0.022, 0.014);
+  p.oval(skin, v(0.07, 0.05, -0.049), 0.015, 0.024, 0.013, -0.35);
+  return p;
+}
+
+function beer(skin: number) {
+  const p = new Part();
+  const glass = 0xe4f8fa,
+    amber = 0xf59b0a,
+    foam = 0xfff7dc;
+  const center = (y: number) => v(0.068, y, 0.105);
+  // A thick glass base, a golden pint and an uneven head of foam.
+  p.line(glass, center(-0.091), center(-0.072), 0.066, 0.07, 24);
+  p.line(0xb5600d, center(-0.074), center(-0.049), 0.067, 0.069, 24);
+  p.line(amber, center(-0.049), center(0.082), 0.069, 0.075, 24);
+  p.line(foam, center(0.081), center(0.118), 0.075, 0.076, 24);
+  p.line(glass, center(0.105), center(0.111), 0.079, 0.079, 24);
+  p.oval(foam, center(0.118), 0.078, 0.023, 0.078, 0, 20);
+  for (let i = 0; i < 9; i++) {
+    const a = (i * 2 * Math.PI) / 9;
+    p.oval(
+      foam,
+      v(0.068 + 0.058 * Math.cos(a), 0.115, 0.105 + 0.058 * Math.sin(a)),
+      0.025,
+      0.019 + 0.008 * Math.cos(3 * a),
+      0.026,
+    );
+  }
+  for (const side of [-1, 1]) {
+    p.line(
+      glass,
+      v(0.106, -0.075, 0.105 + side * 0.055),
+      v(0.112, 0.101, 0.105 + side * 0.061),
+      0.003,
+      0.004,
+    );
+    p.line(glass, v(0.065, 0.016 + side * 0.057, 0.038), v(0.065, 0.016 + side * 0.057, -0.012), 0.011);
+  }
+  p.line(glass, v(0.065, -0.042, -0.012), v(0.065, 0.073, -0.012), 0.011);
+  p.oval(skin, v(0.024, 0.012, -0.008), 0.049, 0.058, 0.04, -0.2);
+  for (let i = 0; i < 4; i++) {
+    p.oval(skin, v(0.073, 0.041 - i * 0.022, -0.004), 0.025, 0.012, 0.033, 0.04);
+  }
+  p.oval(skin, v(0.062, 0.063, -0.018), 0.044, 0.018, 0.017, 0.18);
+  return p;
+}
+
 function clubHead(kind: "driver" | "iron" | "putter") {
   const p = new Part();
   if (kind === "driver") {
@@ -636,6 +719,7 @@ export function createGolfer(id: PlayerId = "dylan") {
   const handPart = new Part();
   fingers(handPart, kit.skin, -1);
   const rightHand = handPart.build(root, cloth);
+  let accessory: THREE.Mesh | undefined;
   const rod = new Part();
   rod.line(silver, v(0, -1), v(), 0.006, 0.009, 10);
   rod.line(rubber, v(0, -0.95), v(0, -0.925), 0.007, 0.007);
@@ -799,8 +883,25 @@ export function createGolfer(id: PlayerId = "dylan") {
       mesh.rotation.z = standing ? 0 : lie - Math.PI / 2;
       mesh.scale.setScalar(1 / scale);
     }
-    const resting = id === "dylan" ? v(0.081, 1.02, 0.2) : v(0.055, 0.913, 0.261);
-    if (standing) {
+    const resting = v(0.081, 1.02, 0.2);
+    const holding = standing && id !== "dylan";
+    rightHand.visible = !holding;
+    if (accessory) accessory.visible = holding;
+    if (holding) {
+      const hasPhone = id === "romie";
+      if (!accessory) {
+        accessory = (hasPhone ? phone(kit.skin) : beer(kit.skin)).build(root, cloth);
+        accessory.name = hasPhone ? "Phone" : "Beer";
+      }
+      if (hasPhone) {
+        resting.set(0.324, 1.335 + calm, 0.24);
+        accessory.rotation.set(0.09, 0.17, -0.08 + calm);
+      } else {
+        resting.set(0.315, 1.35 + 3 * calm, 0.343);
+        accessory.rotation.y = -0.13;
+      }
+      accessory.position.copy(resting);
+    } else if (standing) {
       rightHand.position.copy(resting);
       rightHand.rotation.set(0, -1.52, 0.28);
     } else {
@@ -848,7 +949,9 @@ export function createGolfer(id: PlayerId = "dylan") {
       const palm = standing
         ? lead
           ? handle.clone().add(v(0, 0.05))
-          : resting.clone().add(v(0, -0.032))
+          : holding
+            ? resting
+            : resting.clone().add(v(0, -0.032))
         : handle.clone().addScaledVector(direction, 0.051 * s);
       const wrist = between(palm, shoulderJoint, 0.046);
       const folded = putt ? 0 : clamp((Math.abs(arc) - 65) / 135);
@@ -857,6 +960,7 @@ export function createGolfer(id: PlayerId = "dylan") {
       const elbowGuide = standing
         ? v(-0.8, 0, s * (id === "dylan" && !lead ? 0.89 : 0.46))
         : v(-1, -0.15 - folded * 2, 0.53 * s);
+      if (holding && !lead) elbowGuide.set(-0.78, -0.9, 0.21);
       elbowGuide.x += trailing * folded * 1.45;
       const elbow = joint(
         wrist,
