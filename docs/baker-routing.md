@@ -1,4 +1,4 @@
-# Baker Hill mini golf routing
+# Baker Hill course routing
 
 The geographic data in [routing.ts](../app/personal/kids/golf/routing.ts) is adapted from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
@@ -15,3 +15,11 @@ The overview uses east and north in yards from 43.370° N, 72.020° W. Each hole
 ## Miniature adaptations
 
 The bends, green outlines, bunkers, and water are brought closer together and widened for a rolling ball. The model softens gradients and adds wooden rails and bridges over wetland crossings. Names, hints, trees, and little red barns are game artwork and writing. Distances on the photo cards are the real course yardages. The dotted putting line is calculated by running the miniature physics model, including banks, sand drag, slopes, and water resets.
+
+## Full course at /personal/golf
+
+The 3D game uses the same geographic outlines and hole order. The five sets of scorecard yardages are in [terrain.ts](../app/personal/golf/terrain.ts). Each forward tee is interpolated along the path using its fraction of the gold distance. The card shows the club yardage and the flag shows the straight-line distance from the ball. These differ on doglegs. The marsh banks on 6, 14 and 17 are estimates with dry ground for the tee boxes.
+
+The [terrain grid](../app/personal/golf/heights.json) samples the USGS export above at six-yard intervals, taking the median of neighboring pixels. Rows run north from −1,140 yards and columns run east from −792 yards relative to the same origin. Heights are in tenths of a yard above a common 400-yard offset. The game interpolates between samples and sets the selected tee to zero. Tee pads, green contours, bunkers and the transition to water are modeled for play. The pin is at the mapped target. The trees, ridges, sky, wind and course sounds are simulated.
+
+The player chooses a line and power. The three-click meter sets actual power and impact timing. Assisted swings compensate for wind in the initial suggestion and use the chosen power with centered contact. [shots.ts](../app/personal/golf/shots.ts) integrates drag, lift, spin and wind, then resolves bounces, roll, break and cup capture. Water and out of bounds both use stroke and distance. The browser stores one scored round locally. A practice hole and instant replays never replace it.
