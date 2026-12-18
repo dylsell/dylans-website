@@ -142,16 +142,16 @@ export default function PizzaDash() {
   const [ui, set] = useState(initial);
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof controller> | null>(null);
-  const sound = useSound();
-  const { speak, stop, music, muted } = sound;
+  const sound = useSound("pizza-dash");
+  const { speak, hush, music, muted } = sound;
   useEffect(() => {
-    const c = controller(canvas.current!, set, speak, stop);
+    const c = controller(canvas.current!, set, speak, hush);
     game.current = c;
     return () => {
       game.current = null;
       c.dispose();
     };
-  }, [speak, stop]);
+  }, [speak, hush]);
   useEffect(() => game.current?.sound(muted, music), [music, muted]);
   const playing = ui.screen === "running" || ui.screen === "countdown";
   const title = ui.screen === "title";
@@ -170,6 +170,7 @@ export default function PizzaDash() {
         }}
       >
         <Icon name={muted ? "silent" : "sound"} size={26} />
+        <span className="voiceLabel">AI voice</span>
       </button>
       {pause && (
         <button

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ArcadeVoice, prepareVoice } from "./voice";
 import { savedProfile, type GameId } from "./catalog";
 
 const key = "bradley-arcade-sound-v1";
@@ -23,12 +24,6 @@ function note(ctx: AudioContext, pitch: number, time: number, duration: number, 
   osc.stop(time + duration + 0.01);
 }
 
-function hush() {
-  try {
-    window.speechSynthesis?.cancel();
-  } catch {}
-}
-
 export function useSound(id?: GameId) {
   const [muted, setMuted] = useState(false);
   const [music, setMusic] = useState(true);
@@ -36,6 +31,8 @@ export function useSound(id?: GameId) {
   const quiet = useRef(false);
   const melody = useRef(true);
   const timer = useRef<number | undefined>(undefined);
+  const voice = useRef<ArcadeVoice | null>(null);
+  const hush = useCallback(() => voice.current?.hush(), []);
   const stopMusic = useCallback(() => {
     window.clearInterval(timer.current);
     timer.current = undefined;
@@ -45,8 +42,14 @@ export function useSound(id?: GameId) {
     hush();
     if (context.current) void context.current.close().catch(() => {});
     context.current = null;
-  }, [stopMusic]);
+  }, [stopMusic, hush]);
   useEffect(() => {
+    let alive = true;
+    const hidden = () => {
+      if (document.hidden) hush();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", hush);
     const frame = requestAnimationFrame(() => {
       try {
         const saved = JSON.parse(localStorage.getItem(key) || "{}");
@@ -56,34 +59,16 @@ export function useSound(id?: GameId) {
         setMuted(quiet.current);
         setMusic(melody.current);
       } catch {}
+      if (!quiet.current) prepareVoice(id, () => alive && !quiet.current);
     });
     return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", hush);
       cancelAnimationFrame(frame);
       stop();
     };
-  }, [id, stop]);
-  const speak = useCallback((message: string) => {
-    if (quiet.current || !message || document.hidden) return;
-    try {
-      const synth = window.speechSynthesis;
-      const line = new SpeechSynthesisUtterance(message);
-      const en = synth.getVoices().filter((v) => v.localService && v.lang.startsWith("en"));
-      const voice =
-        en.find((v) => v.lang === "en-US" && /Samantha|Ava|Zoe|Jenny/.test(v.name)) ??
-        en.find((v) => v.lang === "en-US") ??
-        en[0];
-      if (voice) line.voice = voice;
-      line.lang = "en-US";
-      line.rate = 0.9;
-      line.pitch = 1.09;
-      line.volume = 0.9;
-      synth.cancel();
-      synth.resume();
-      synth.speak(line);
-    } catch {
-      /* Every cue also has a visible equivalent. */
-    }
-  }, []);
+  }, [id, stop, hush]);
   const unlock = useCallback(() => {
     if (quiet.current) return;
     try {
@@ -92,6 +77,26 @@ export function useSound(id?: GameId) {
       return ac;
     } catch {}
   }, []);
+  // Start the context inside the gesture, before the first asynchronous cue.
+  useEffect(() => {
+    const prime = () => {
+      unlock();
+    };
+    window.addEventListener("click", prime, true);
+    window.addEventListener("keydown", prime, true);
+    return () => {
+      window.removeEventListener("click", prime, true);
+      window.removeEventListener("keydown", prime, true);
+    };
+  }, [unlock]);
+  const speak = useCallback(
+    (message: string) => {
+      if (quiet.current || !message || document.hidden) return;
+      const player = (voice.current ??= new ArcadeVoice());
+      void player.say(message, unlock(), id);
+    },
+    [id, unlock],
+  );
   const chime = useCallback(
     (...notes: number[]) => {
       const ac = unlock();
@@ -137,6 +142,7 @@ export function useSound(id?: GameId) {
     if (quiet.current) stop();
     else {
       chime(5, 7);
+      prepareVoice(id, () => !quiet.current && context.current !== null);
       if (active) play();
     }
     return quiet.current;
@@ -148,5 +154,5 @@ export function useSound(id?: GameId) {
     if (!melody.current) stopMusic();
     else if (active) play();
   }
-  return { muted, music, speak, play, stopMusic, stop, chime, toggle, toggleMusic };
+  return { muted, music, speak, hush, play, stopMusic, stop, chime, toggle, toggleMusic };
 }

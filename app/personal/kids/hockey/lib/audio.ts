@@ -1,13 +1,12 @@
 type HockeySound = "shot" | "goal" | "save" | "post" | "win" | "start";
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
-/** Arena audio stays on the device and is created only after a player gesture. */
+/** Local rink sound effects are created only after a player gesture. */
 export class HockeyAudio {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
   private limiter: DynamicsCompressorNode | null = null;
   private voices = new Map<AudioScheduledSourceNode, AudioNode[]>();
-  private utterance: SpeechSynthesisUtterance | null = null;
   private muted = false;
   private disposed = false;
   private generation = 0;
@@ -35,9 +34,6 @@ export class HockeyAudio {
     } catch {
       // A browser without usable audio can still run the complete game.
     }
-    try {
-      if (!this.muted && "speechSynthesis" in window) window.speechSynthesis.resume();
-    } catch {}
   }
 
   setMuted(muted: boolean): void {
@@ -68,37 +64,8 @@ export class HockeyAudio {
     } catch {}
   }
 
-  announce(text: string): void {
-    if (this.disposed || this.muted || typeof window === "undefined" || !text.trim()) return;
-    try {
-      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-      const synthesis = window.speechSynthesis;
-      // Explicitly use installed voices, so announcements need no speech service.
-      const localVoices = synthesis.getVoices().filter((voice) => voice.localService && /^en(?:[-_]|$)/i.test(voice.lang));
-      const voice = localVoices.find((candidate) => candidate.default) ?? localVoices[0];
-      if (!voice) return;
-      this.cancelAnnouncement();
-      const utterance = new SpeechSynthesisUtterance(text.trim().slice(0, 400));
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-      utterance.rate = 1.04;
-      utterance.pitch = 1.04;
-      utterance.volume = 0.72;
-      const finish = () => {
-        if (this.utterance === utterance) this.utterance = null;
-      };
-      utterance.onend = finish;
-      utterance.onerror = finish;
-      this.utterance = utterance;
-      synthesis.speak(utterance);
-    } catch {
-      this.utterance = null;
-    }
-  }
-
   stop(): void {
     this.generation += 1;
-    this.cancelAnnouncement();
     for (const [source, nodes] of this.voices) {
       source.onended = null;
       try { source.stop(); } catch {}
@@ -121,14 +88,6 @@ export class HockeyAudio {
     this.context = null;
     this.master = null;
     this.limiter = null;
-  }
-
-  private cancelAnnouncement(): void {
-    if (!this.utterance) return;
-    this.utterance.onend = null;
-    this.utterance.onerror = null;
-    this.utterance = null;
-    try { window.speechSynthesis.cancel(); } catch {}
   }
 
   private render(event: HockeySound): void {

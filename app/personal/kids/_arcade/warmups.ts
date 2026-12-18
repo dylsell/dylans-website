@@ -1,0 +1,29 @@
+import type { GameId } from "./catalog";
+
+// Prioritize a game's first instructions and cues that need an immediate response.
+// Keep this independent from the server's full list of possible answers.
+const firstCues: Record<GameId | "hub", string[]> = {
+  hub: ["Hi Bradley! Which game should we play today?", "Woof, woof! It’s Nelly! Let’s go play mini golf!"],
+  "pizza-dash": [
+    "Left!",
+    "Right!",
+    "Jump!",
+    "Slide!",
+    "Two slices. A quarter!",
+    "Four slices. Half a pizza!",
+    "Eight slices. A whole pizza!",
+  ],
+  "forest-run": ["Jump!", "Go Bradley! Tap to jump!", "1", "2", "3"],
+  "space-rescue": ["Rescue Nelly! Slide left and right.", "1", "2", "Three! Rainbow boost!"],
+  hockey: ["Tap the gold star to shoot!", "One!", "Try the gold star!", "Two!", "Three! Hat trick!"],
+  soccer: ["left", "right", "middle", "High left", "High right"],
+  golf: ["Your turn, Bradley! Tap flag one!", "1! In the hole!", "Tap flag 2!", "How many paws?"],
+  alphabet: ["Let’s spell Bradley! Find B!", "B is for Bradley!", "Find the letter R!", "R is for Rabbit!"],
+  counting: ["Can I have 1 cookie?", "1! Yum!", "Can I have 2 cookies?", "1", "2! Yum!"],
+  shapes: ["Pop the circle!", "Pop the heart!", "Pop the star!", "Pop the triangle!", "Pop the square!"],
+  animals: ["Find Nelly and match the pairs!", "Nelly", "You found Nelly!"],
+};
+
+export function warmups(id?: GameId): string[] {
+  return firstCues[id ?? "hub"].slice();
+}

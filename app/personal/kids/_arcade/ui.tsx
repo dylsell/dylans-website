@@ -106,6 +106,7 @@ export function SoundButton({
       }}
     >
       <Icon name={sound.muted ? "silent" : "sound"} />
+      <span className="voiceLabel">AI voice</span>
     </button>
   );
 }

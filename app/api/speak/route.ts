@@ -1,48 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PERSONAL_AUTH_COOKIE, verifyPersonalSessionToken } from "../../../lib/personalAuth";
+import { isArcadePhrase } from "../../personal/kids/_arcade/phrases";
+import { synthesize, type Clip } from "./openai";
 
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
-// "Rachel" — warm, friendly female voice
-const VOICE_ID = "21m00Zb0j0jDMoZckpXHg";
+export const runtime = "nodejs";
+const clips = new Map<string, Clip>();
+const pending = new Map<string, Promise<Clip>>();
+let bytes = 0,
+  windowStart = 0,
+  requests = 0;
+
+function fail(status: number) {
+  return new NextResponse(null, { status, headers: { "Cache-Control": "private, no-store" } });
+}
 
 export async function POST(req: NextRequest) {
-  if (!ELEVENLABS_API_KEY) {
-    return NextResponse.json({ error: "no_key" }, { status: 503 });
-  }
-
-  const { text } = await req.json();
-  // Public endpoint — cap length so it can't be farmed for long-form TTS.
-  if (!text || typeof text !== "string" || text.length > 300) {
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  }
-
-  const res = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`,
-    {
-      method: "POST",
-      headers: {
-        "xi-api-key": ELEVENLABS_API_KEY,
-        "Content-Type": "application/json",
-        Accept: "audio/mpeg",
-      },
-      body: JSON.stringify({
-        text,
-        model_id: "eleven_turbo_v2_5",
-        voice_settings: { stability: 0.55, similarity_boost: 0.85, style: 0.2, use_speaker_boost: true },
-      }),
+  const token = req.cookies.get(PERSONAL_AUTH_COOKIE)?.value;
+  if (!(await verifyPersonalSessionToken(token, process.env.PERSONAL_PASSWORD))) return fail(401);
+  if (req.headers.get("sec-fetch-site") === "cross-site") return fail(403);
+  if (!req.headers.get("content-type")?.startsWith("application/json")) return fail(415);
+  if (Number(req.headers.get("content-length")) > 1024) return fail(413);
+  const body = await req.json().catch(() => null);
+  const text = body?.text;
+  if (typeof text !== "string" || text.length > 300 || !isArcadePhrase(text)) return fail(400);
+  let clip = clips.get(text);
+  if (!clip) {
+    let job = pending.get(text);
+    if (!job) {
+      // Bound per-worker spend, including prefetches. Hits never use quota.
+      if (Date.now() - windowStart >= 60_000) {
+        windowStart = Date.now();
+        requests = 0;
+      }
+      if (pending.size >= 6 || requests >= 75) return fail(429);
+      requests++;
+      job = synthesize(text)
+        .then((result) => {
+          clips.set(text, result);
+          bytes += result.bytes.length;
+          while (bytes > 12 * 1024 * 1024 || clips.size > 256) {
+            const first = clips.keys().next().value!;
+            bytes -= clips.get(first)!.bytes.length;
+            clips.delete(first);
+          }
+          return result;
+        })
+        .finally(() => pending.delete(text));
+      pending.set(text, job);
     }
-  );
-
-  if (!res.ok) {
-    const err = await res.text();
-    console.error("ElevenLabs error:", err);
-    return NextResponse.json({ error: "upstream_error" }, { status: 502 });
+    try {
+      clip = await job;
+    } catch (error) {
+      // Never log the request, provider headers, or children's lines.
+      console.warn("Arcade speech unavailable", error instanceof Error ? error.name : "Unknown");
+      return fail(503);
+    }
   }
-
-  const audio = await res.arrayBuffer();
-  return new NextResponse(audio, {
+  return new NextResponse(new Uint8Array(clip.bytes), {
     headers: {
-      "Content-Type": "audio/mpeg",
-      "Cache-Control": "public, max-age=86400",
+      "Content-Type": clip.type,
+      "Cache-Control": "private, no-store",
+      "X-Arcade-Voice": clip.model,
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

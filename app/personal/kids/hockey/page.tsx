@@ -166,13 +166,11 @@ export default function HockeyGame() {
             : "Nice try, Bradley. Find the open corner!",
         );
       } else if (event.type === "round") {
-        sound.announce(`Great skating, Bradley! ${ROUNDS[g.round + 1].name} is up next.`);
+        speak(`Great skating, Bradley! ${ROUNDS[g.round + 1].name} is up next.`);
       } else {
         saveProfile({ cups: profileRef.current.cups + 1 });
         sound.play("win");
-        sound.announce(
-          "Captain Bradley Sellberg, you are the champion! Lift that cup! Tampa Bay is cheering for you!",
-        );
+        speak("Captain Bradley, you are the champion! Lift that cup! Tampa Bay is cheering for you!");
         setMessage("Your arena. Your team. Your cup.");
       }
       refresh();
@@ -313,7 +311,7 @@ export default function HockeyGame() {
     advanceRound(game.current);
     audio.current?.unlock();
     audio.current?.play("start");
-    audio.current?.announce(ROUNDS[game.current.round].cue);
+    speak(ROUNDS[game.current.round].cue);
     setMessage(ROUNDS[game.current.round].cue);
     refresh();
     canvas.current?.focus();
