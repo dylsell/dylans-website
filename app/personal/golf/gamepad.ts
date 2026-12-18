@@ -48,7 +48,8 @@ export function watchGamepad(
   let held: Direction | undefined;
   let nextRepeat = 0;
   let started = 0;
-  let resync = document.hidden;
+  // A held button may have opened this screen. Require a fresh press.
+  let resync = true;
 
   function poll(now: number) {
     if (stopped || document.hidden) return;

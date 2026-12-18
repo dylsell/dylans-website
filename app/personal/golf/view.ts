@@ -1,5 +1,6 @@
 import * as T from "three";
 import { createGolfer } from "./golfer";
+import { type PlayerId, players } from "./players";
 import { addScenery } from "./scenery";
 import { addGround } from "./ground";
 import { type Hole, type Point, clamp, smooth, tees, distance, lerp } from "./terrain";
@@ -33,7 +34,7 @@ export function sampleAt(shot: Shot, t: number): Sample {
     f = clamp((t - a.t) / Math.max(1e-6, b.t - a.t), 0, 1);
   return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), h: lerp(a.h, b.h, f), t };
 }
-function release(root: T.Object3D) {
+export function release(root: T.Object3D) {
   const textures = new Set<T.Texture>(),
     materials = new Set<T.Material>(),
     geos = new Set<T.BufferGeometry>();
@@ -54,7 +55,12 @@ function release(root: T.Object3D) {
   for (const g of geos) g.dispose();
 }
 
-export function createView(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer, hole: Hole) {
+export function createView(
+  canvas: HTMLCanvasElement,
+  renderer: T.WebGLRenderer,
+  hole: Hole,
+  player: PlayerId,
+) {
   const scene = new T.Scene(),
     root = new T.Group(),
     camera = new T.PerspectiveCamera(39, 1, 0.04, 2400);
@@ -85,7 +91,8 @@ export function createView(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer,
   shadow.receiveShadow = true;
   root.add(shadow);
   addScenery(root, hole);
-  const golfer = createGolfer();
+  const golfer = createGolfer(player);
+  const build = players[player].inches / 70;
   root.add(golfer.root);
   const marker = new T.MeshStandardMaterial({ color: tees[hole.teeBox].color, roughness: 0.25 });
   for (const side of [-1, 1]) {
@@ -237,23 +244,31 @@ export function createView(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer,
     const far = distance(start, hole.pin);
     const mobile = width < 600;
     const narrow = clamp((0.52 - camera.aspect) * 3, 0, 0.58);
+    // Leave room for the tallest golfer, especially in portrait and on the green.
+    // Keep most of the distance fixed so the players still read at different sizes.
+    const back =
+      (putt ? 3.92 + narrow : mobile ? 5 + narrow : 5.15) *
+      (1 + (build - 1) * (putt || mobile ? 0.64 : 0.25));
     const pos = origin
       .clone()
-      .addScaledVector(axis, putt ? -3.75 - narrow : mobile ? -5 - narrow : -5.15)
-      .addScaledVector(right, mobile ? -0.33 : 0.32);
-    pos.y = Math.max(origin.y + (putt ? 1.66 : 1.44), hole.height(pos.x, -pos.z) + 1.04);
+      .addScaledVector(axis, -back)
+      .addScaledVector(right, mobile ? -0.35 * build : 0.32);
+    pos.y = Math.max(
+      origin.y + (putt ? 1.66 : 1.44) * (1 + 0.52 * (build - 1)),
+      hole.height(pos.x, -pos.z) + 1.04,
+    );
     const look = origin
       .clone()
-      .addScaledVector(right, mobile ? -0.32 : 0)
+      .addScaledVector(right, mobile ? -0.35 * build : 0)
       .addScaledVector(axis, putt ? 2.5 : 6);
     look.y = origin.y + (putt ? -0.12 : mobile ? -0.35 : 0.37);
     if (!putt)
       look.y += clamp(((aimPos.y - origin.y) * 9) / Math.max(25, distance(aimSpot, start)), -0.56, 0.65);
     // Keep the ball above the swing controls, even on uphill shots.
-    const pitch = Math.atan2(pos.y - origin.y, putt ? 3.75 : mobile ? 5 : 5.15);
+    const pitch = Math.atan2(pos.y - origin.y, back);
     const room = clamp((height - (width <= 760 ? 210 : 203)) / height - 0.5, 0.08, 0.215);
     const visiblePitch = pitch - Math.atan(2 * room * Math.tan((camera.fov * Math.PI) / 360));
-    look.y = Math.min(look.y, pos.y - (putt ? 6.25 : mobile ? 11 : 11.15) * Math.tan(visiblePitch));
+    look.y = Math.min(look.y, pos.y - (back + (putt ? 2.5 : 6)) * Math.tan(visiblePitch));
     if (airborne) {
       // Hold the broadcast camera through impact. Blend into a chase, then
       // close up behind the ball as it runs out toward the cup.

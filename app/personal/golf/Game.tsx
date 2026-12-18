@@ -25,6 +25,7 @@ import {
   strikeError,
   targetPlan,
 } from "./round";
+import { players } from "./players";
 import { createView, sampleAt } from "./view";
 import { CourseMap } from "./Map";
 import { Card } from "./Card";
@@ -50,7 +51,8 @@ export default function Game({
   sound: RefObject<ReturnType<typeof golfAudio> | null>;
 }) {
   const [round, setRound] = useState(initial);
-  const { index, teeBox, first, last, scores } = round;
+  const { index, teeBox, first, last, scores, player } = round;
+  const golfer = players[player];
   const hole = useMemo(() => makeHole(index, teeBox), [index, teeBox]);
   const wind = useMemo(() => windAt(round.seed, index), [round.seed, index]);
   const practice = first === last,
@@ -389,7 +391,7 @@ export default function Game({
     if (screen && flag) {
       const p = scout && !putt ? screen.spot : screen.pin;
       const low = window.innerWidth < 610;
-      const minX = low ? 120 : 174;
+      const minX = low ? (putt && !scout ? window.innerWidth * 0.72 : 120) : 174;
       const maxX = window.innerWidth - (putt ? 74 : low ? 145 : window.innerWidth * 0.04 + 215);
       const x = clamp(p.x, minX, Math.max(minX, maxX));
       // On a dogleg the flag can project onto the golfer's head.
@@ -428,7 +430,7 @@ export default function Game({
   }, []);
   useEffect(() => {
     if (canvas.current && renderer.current)
-      view.current = createView(canvas.current, renderer.current, hole);
+      view.current = createView(canvas.current, renderer.current, hole, player);
     let id = 0;
     const quiet = window.matchMedia("(prefers-reduced-motion: reduce)");
     function loop(now: number) {
@@ -441,7 +443,7 @@ export default function Game({
       view.current?.dispose();
       view.current = null;
     };
-  }, [hole]);
+  }, [hole, player]);
   const windAngle = Math.atan2(wind.x, wind.y) - setup.aim;
   const hitName = (err: number) =>
     err === 0
@@ -490,7 +492,7 @@ export default function Game({
         >
           <strong>{padded(index + 1)}</strong>
           <div>
-            <small>Baker Hill</small>
+            <small>{golfer.name}</small>
             <b>
               Par {hole.par} <em>·</em> {hole.yards} yd
             </b>
@@ -755,7 +757,7 @@ export default function Game({
               ) : menu === "menu" ? (
                 <>
                   <small>
-                    {mode} · {tees[teeBox].name} tees
+                    {golfer.name} · {mode} · {tees[teeBox].name} tees
                   </small>
                   <h2>Baker Hill</h2>
                   <div className={css.menuList}>
@@ -819,7 +821,7 @@ export default function Game({
               ) : (
                 <>
                   <small>
-                    {mode} · {tees[teeBox].name} tees
+                    {golfer.name} · {mode} · {tees[teeBox].name} tees
                   </small>
                   <h2>
                     {menu === "card"

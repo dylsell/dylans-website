@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import {
   advance,
   gameKey,
@@ -91,7 +91,7 @@ test("only holed strokes reach the card, and advancing keeps the chosen tee and 
   assert.equal(result(8, 4), "+4 on the hole");
 });
 
-test("saved rounds restore the ball and wind, invalid data and blocked storage fail safely", (t) => {
+function mockStorage(t: TestContext) {
   const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   t.after(() => {
     if (original) Object.defineProperty(globalThis, "localStorage", original);
@@ -102,6 +102,39 @@ test("saved rounds restore the ball and wind, invalid data and blocked storage f
     configurable: true,
     value: { getItem: data.get.bind(data), setItem: data.set.bind(data) },
   });
+  return data;
+}
+
+test("the chosen golfer stays with the round across shots, hole changes and reloads", (t) => {
+  mockStorage(t);
+  const h = makeHole(0, 2);
+  assert.equal(newRound(0, 17, 2, false).player, "dylan");
+  for (const player of ["dylan", "jack", "romie"] as const) {
+    let round = newRound(0, 17, 2, false, player);
+    for (let stroke = 0; stroke < 8 && !round.scores[0]; stroke++) {
+      round = place(round, shoot(h, round.start, calm, recommend(h, round.start, calm), 0));
+      assert.equal(round.player, player);
+    }
+    assert.ok(round.scores[0]);
+    const next = advance(round);
+    assert.equal(next.player, player);
+    save(next);
+    assert.deepEqual(readRound(), next);
+  }
+});
+
+test("legacy and unknown golfer IDs default to Dylan without losing the round", (t) => {
+  const data = mockStorage(t);
+  const round = advance(newRound(0, 8, 2, true, "jack"));
+  round.scores[0] = 4;
+  for (const player of [undefined, null, 0, "new-player", "constructor", ["jack"]]) {
+    data.set(gameKey, JSON.stringify({ ...round, player }));
+    assert.deepEqual(readRound(), { ...round, player: "dylan" });
+  }
+});
+
+test("saved rounds restore the ball and wind, invalid data and blocked storage fail safely", (t) => {
+  const data = mockStorage(t);
   assert.equal(readRound(), null);
   const start = { ...newRound(0, 17, 2, true), seed: 19.72 };
   const h = makeHole(0, 2);
