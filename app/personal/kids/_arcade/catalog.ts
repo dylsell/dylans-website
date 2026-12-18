@@ -1,4 +1,11 @@
 export const games = {
+  "pizza-dash": {
+    title: "Pizza Dash",
+    color: "#f54329",
+    type: "Adventure",
+    hint: "Swipe left or right to dodge, up to jump, and down to slide!",
+    goals: ["Collect 4 slices", "Make a whole pizza", "Reach Rocket Reef"],
+  },
   golf: {
     title: "Nelly’s Mini Golf",
     color: "#00af70",
@@ -145,3 +152,8 @@ export const picnicPieces = [
   "counting",
   "soccer",
 ] as const satisfies readonly GameId[];
+
+// Both snack games reveal the same piece. Their arcade stars stay separate.
+export function hasPicnicPiece(stars: Stars, id: (typeof picnicPieces)[number]) {
+  return Boolean(stars[id] || (id === "counting" && stars["pizza-dash"]));
+}

@@ -5,7 +5,7 @@ import * as space from "../space-rescue/lib/game";
 import * as hockey from "../hockey/lib/game";
 import * as soccer from "../soccer/lib/game";
 import { makeBalloons } from "../shapes/balloons";
-import { games, gameIds, starCount, maxStars, picnicPieces } from "./catalog";
+import { games, gameIds, hasPicnicPiece, starCount, maxStars, picnicPieces, type Stars } from "./catalog";
 import { makeCourse } from "../golf/course";
 import { letters, phrase, spellName } from "../alphabet/letters";
 
@@ -100,10 +100,18 @@ test("the arcade has three goals per game and an example for every letter", () =
   assert.equal(starCount(0b101), 2);
 });
 
-test("each of the nine game covers unlocks a distinct piece of Bradley’s picnic", () => {
+test("Pizza Dash adds three stars and shares the picnic snack piece with Cookie Count", () => {
+  assert.equal(gameIds[0], "pizza-dash");
+  assert.equal(games["pizza-dash"].type, "Adventure");
+  assert.equal(maxStars, 30);
   assert.equal(picnicPieces.length, 9);
-  assert.deepEqual([...picnicPieces].sort(), [...gameIds].sort());
-  assert.equal(maxStars, 27);
+  const pieces = (stars: Stars) => picnicPieces.filter((id) => hasPicnicPiece(stars, id));
+  assert.deepEqual(pieces({ "pizza-dash": 1 }), ["counting"]);
+  assert.deepEqual(pieces({ counting: 2 }), ["counting"]);
+  assert.deepEqual(pieces({ counting: 2, "pizza-dash": 7 }), ["counting"]);
+  const previous = Object.fromEntries(gameIds.filter((id) => id !== "pizza-dash").map((id) => [id, 1]));
+  assert.deepEqual(pieces(previous), picnicPieces);
+  assert.deepEqual(pieces({ ...previous, counting: 0, "pizza-dash": 1 }), picnicPieces);
 });
 
 test("Bradley can pop his name from left to right with exactly one correct bubble", () => {
