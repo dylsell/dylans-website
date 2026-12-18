@@ -1,0 +1,166 @@
+.card {
+  --gold: #f4cf7d;
+  --ivory: #fffaf0;
+  --pale: #c1d2c8;
+  --rule: rgb(255 255 255 / 18%);
+  container-type: inline-size;
+  width: 100%;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.card table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(12px, 2.5cqi, 15px);
+  margin: 0;
+}
+
+.card table + table {
+  margin-top: clamp(12px, 3cqi, 20px);
+}
+
+.label {
+  width: clamp(47px, 14cqi, 76px);
+}
+.side {
+  width: clamp(36px, 11cqi, 64px);
+  background: rgb(255 255 255 / 5%);
+}
+.current {
+  background: rgb(244 207 125 / 11%);
+}
+
+.card :is(th, td) {
+  height: clamp(26px, 5.6cqi, 34px);
+  padding: 0;
+  border: 1px solid var(--rule);
+  font-weight: 500;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.card thead {
+  background: rgb(255 255 255 / 6%);
+}
+
+.card thead th,
+.card td:last-child {
+  font-weight: 680;
+}
+
+.card th:first-child,
+.card thead th:last-child,
+.total > strong:first-child {
+  text-transform: uppercase;
+  font-size: clamp(9px, 1.95cqi, 11px);
+  letter-spacing: 0.065em;
+  font-weight: 660;
+}
+
+.card th:first-child {
+  padding-inline-start: clamp(5px, 1.55cqi, 11px);
+  text-align: left;
+}
+
+.card thead th:last-child,
+.scores td:last-child {
+  color: var(--gold);
+}
+
+.card [aria-current] {
+  color: #092821;
+  background: var(--gold);
+}
+
+.card [data-muted="true"] {
+  opacity: 0.45;
+}
+
+.yards {
+  color: var(--pale);
+}
+.yards td {
+  font-size: clamp(10px, 2.25cqi, 13px);
+}
+
+.card .scores > * {
+  height: clamp(33px, 6.8cqi, 43px);
+  border-block-start-color: rgb(255 255 255 / 38%);
+  font-weight: 700;
+}
+
+.scores span {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: clamp(18px, 4.5cqi, 25px);
+  aspect-ratio: 1;
+}
+
+.empty {
+  color: rgb(255 255 255 / 33%);
+}
+.eagle,
+.birdie {
+  border: 1px solid;
+  border-radius: 50%;
+  color: var(--gold);
+}
+.double,
+.bogey {
+  border: 1px solid;
+}
+.eagle,
+.double {
+  outline: 1px solid;
+  outline-offset: 1px;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 3.3cqi, 22px);
+  padding: clamp(13px, 3.5cqi, 19px) 0;
+  font-size: clamp(11px, 2.5cqi, 14px);
+  color: var(--pale);
+  border-bottom: 1px solid var(--rule);
+}
+
+.total strong {
+  color: var(--ivory);
+  font-size: clamp(15px, 3.4cqi, 20px);
+  font-weight: 650;
+}
+
+.strokes {
+  margin-left: auto;
+}
+.total .diff {
+  color: var(--gold);
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: clamp(9px, 3.8cqi, 25px);
+  color: var(--pale);
+  padding-top: clamp(12px, 3cqi, 18px);
+  font-size: clamp(10px, 2.2cqi, 12px);
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.5cqi, 9px);
+}
+
+.legend i {
+  width: 0.82em;
+  aspect-ratio: 1;
+}

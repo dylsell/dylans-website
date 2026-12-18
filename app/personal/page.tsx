@@ -54,7 +54,7 @@ export default async function PersonalLanding({
             Family <em className="text-amber">games.</em>
           </h1>
           <p className="mb-12 text-muted">
-            We’ve got pizza, hockey and 18 holes of mini golf. Take your pick.
+            Bradley’s got pizza, hockey and mini golf. I added a full round at Baker Hill for the rest of us.
           </p>
 
           <div className="grid grid-cols-1 gap-4">
@@ -70,6 +70,23 @@ export default async function PersonalLanding({
               </h2>
               <p className="mt-2 text-sm text-muted">
                 Pick a game and start collecting stars.
+              </p>
+              <p className="mt-6 font-mono text-sm text-faint transition-all group-hover:translate-x-1 group-hover:text-amber">
+                →
+              </p>
+            </Link>
+            <Link
+              href="/personal/golf"
+              className="group block border border-line p-8 transition-colors hover:border-amber/40 hover:bg-ink-2"
+            >
+              <p className="mb-6 font-mono text-[11px] tracking-[0.2em] text-faint">
+                02
+              </p>
+              <h2 className="font-display text-2xl text-paper transition-colors group-hover:text-amber">
+                Baker Hill Golf
+              </h2>
+              <p className="mt-2 text-sm text-muted">
+                Play nine, go the full 18 or take a few more swings at 14.
               </p>
               <p className="mt-6 font-mono text-sm text-faint transition-all group-hover:translate-x-1 group-hover:text-amber">
                 →
