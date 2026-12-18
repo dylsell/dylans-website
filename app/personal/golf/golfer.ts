@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { type PlayerId, players } from "./players";
+
+type Kit = (typeof players)[PlayerId];
 
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const X = v(1),
@@ -12,11 +15,6 @@ const tint = (color: number, amount: number) => new THREE.Color(color).multiplyS
 
 const ivory = 0xfff8e8,
   pearl = 0xe1dcce,
-  pine = 0x123f38,
-  navy = 0x24354c;
-const skin = 0xc3835d,
-  tan = 0xb06f4d,
-  hair = 0x362521,
   leather = 0x49342b;
 const silver = 0xbac6cb,
   rubber = 0x1b2228;
@@ -121,6 +119,12 @@ class Part {
     this.add(g.translate(center.x, center.y, center.z), c);
   }
 
+  triangle(c: number, a: Point, b: Point, d: Point) {
+    const face = new THREE.BufferGeometry().setFromPoints([a, b, d]);
+    face.computeVertexNormals();
+    this.add(face, c);
+  }
+
   form(c: number, rings: Ring[], n = 20) {
     const s = surface(rings.length, n);
     rings.forEach(([y, depth, width, x = 0, shade = 1], j) =>
@@ -143,12 +147,16 @@ class Part {
   }
 }
 
-function portrait() {
+function portrait(id: PlayerId, kit: Kit) {
+  const { skin, hair, cap } = kit;
+  const tan = tint(skin, 0.72).getHex();
+  const trim = tint(cap, 0.68).getHex();
+  const mark = id === "jack" ? kit.accent : ivory;
   const p = new Part();
   p.form(skin, [
     [-0.137, 0.004, 0.005, 0.071, 0.47],
     [-0.129, 0.036, 0.039, 0.056, 0.62],
-    [-0.108, 0.063, 0.061, 0.033, 0.9],
+    [-0.108, 0.063, id === "jack" ? 0.066 : 0.061, 0.033, 0.9],
     [-0.084, 0.081, 0.069, 0.017],
     [-0.049, 0.095, 0.082, 0.005],
     [-0.023, 0.096, 0.087],
@@ -158,19 +166,46 @@ function portrait() {
     [0.112, 0.064, 0.054, -0.008],
   ]);
   p.oval(hair, v(-0.053, 0.002), 0.071, 0.104, 0.089, 0.2, 18);
-  p.oval(tan, v(0.104, -0.031), 0.017, 0.012, 0.018);
-  p.oval(skin, v(0.101, -0.017), 0.014, 0.032, 0.014, 0.35);
-  p.oval(0x844033, v(0.097, -0.072), 0.004, 0.003, 0.026);
+  p.oval(tan, v(0.103, -0.031), 0.014, 0.011, 0.018);
+  p.oval(skin, v(0.099, -0.017), 0.014, 0.026, 0.012, 0.33);
+  if (id !== "jack") {
+    // Follow the line of the jaw. Dylan wears a faint shadow, Romie a trimmed beard.
+    const beard = id === "romie";
+    const tone = beard ? hair : new THREE.Color(skin).lerp(new THREE.Color(hair), 0.23).getHex();
+    p.form(tone, [
+      [beard ? -0.155 : -0.14, 0.014, 0.013, 0.059, 0.56],
+      [-0.13, 0.049, 0.048, 0.052, 0.74],
+      [-0.109, 0.068, 0.066, 0.033],
+      [-0.087, 0.083, 0.073, 0.017],
+      [-0.067, 0.079, 0.079, 0.009],
+      [-0.045, 0.063, 0.084, 0.001],
+      [-0.026, 0.043, 0.085, -0.002],
+    ]);
+    for (const side of [-1, 1]) {
+      p.oval(tone, v(0.095, -0.059, side * 0.015), 0.008, beard ? 0.008 : 0.004, 0.02, -0.09);
+      if (beard) p.oval(tone, v(0.088, -0.075, side * 0.033), 0.012, 0.021, 0.011, 0.17);
+    }
+  }
+  const lips = id === "romie" ? 0x672c28 : 0x994f44;
+  const smile = id === "dylan" ? 0.013 : 0.009;
+  p.oval(lips, v(0.098, -0.077), 0.004, 0.005, 0.024);
+  p.oval(id === "dylan" ? ivory : 0x602d24, v(0.1, -0.073), 0.003, smile * 0.34, 0.023);
   for (const side of [-1, 1]) {
     p.oval(hair, v(0.002, 0.018, side * 0.08), 0.032, 0.051, 0.012, -0.25);
     p.oval(skin, v(-0.011, -0.022, side * 0.086), 0.019, 0.033, 0.014, 0.13);
     p.oval(tan, v(-0.012, -0.02, side * 0.097), 0.011, 0.018, 0.004, 0.1);
-    p.oval(0x392720, v(0.085, -0.007, side * 0.035), 0.006, 0.004, 0.014);
-    p.line(hair, v(0.096, 0.003, side * 0.019), v(0.079, 0.006, side * 0.055), 0.005, 0.003);
+    p.line(lips, v(0.1, -0.074, side * 0.021), v(0.09, -0.073 + smile * 0.5, side * 0.037), 0.004, 0.002);
+    p.oval(tint(skin, 1.4).getHex(), v(0.085, -0.009, side * 0.035), 0.006, 0.006, 0.013);
+    p.oval(id === "jack" ? 0x385663 : hair, v(0.09, -0.009, side * 0.035), 0.004, 0.006, 0.006);
+    p.oval(0x201c1e, v(0.092, -0.009, side * 0.035), 0.003, 0.004, 0.003);
+    p.line(hair, v(0.091, -0.005, side * 0.022), v(0.078, -0.005, side * 0.051), 0.0015);
+    p.line(hair, v(0.096, 0.006, side * 0.019), v(0.091, 0.009, side * 0.036), 0.0035, 0.004);
+    p.line(hair, v(0.091, 0.009, side * 0.036), v(0.079, 0.004, side * 0.055), 0.004, 0.002);
+    p.oval(pearl, v(0.095, -0.008, side * 0.035 - 0.002), 0.0009, 0.00125, 0.00125);
   }
   // Baseball cap with a curved, dark-lined peak, crown seams and an embroidered monogram.
   p.form(
-    ivory,
+    cap,
     [
       [0.023, 0.115, 0.097, -0.008, 0.55],
       [0.026, 0.119, 0.101, -0.008, 0.79],
@@ -182,20 +217,51 @@ function portrait() {
     ],
     28,
   );
-  p.oval(pine, v(0.121, 0.019), 0.081, 0.006, 0.1, -0.115, 24);
-  p.oval(ivory, v(0.121, 0.0235), 0.082, 0.006, 0.101, -0.115, 24);
-  p.oval(pearl, v(-0.014, 0.144), 0.012, 0.006, 0.012);
+  p.oval(0x182125, v(0.121, 0.019), 0.081, 0.006, 0.1, -0.115, 24);
+  p.oval(cap, v(0.121, 0.0235), 0.082, 0.006, 0.101, -0.115, 24);
+  p.oval(trim, v(-0.014, 0.144), 0.012, 0.006, 0.012);
   for (const side of [-1, 1]) {
-    p.line(pearl, v(-0.01, 0.026, side * 0.102), v(-0.011, 0.083, side * 0.098), 0.0015);
-    p.line(pearl, v(-0.011, 0.083, side * 0.098), v(-0.012, 0.129, side * 0.062), 0.0015);
-    p.oval(0xb5ad9c, v(-0.048, 0.094, side * 0.087), 0.0035, 0.0035, 0.002);
-    p.line(pine, v(0.106, 0.084, 0), v(0.112, 0.053, side * 0.017), 0.004);
+    p.line(trim, v(-0.01, 0.026, side * 0.102), v(-0.011, 0.083, side * 0.098), 0.0015);
+    p.line(trim, v(-0.011, 0.083, side * 0.098), v(-0.012, 0.129, side * 0.062), 0.0015);
+    p.oval(trim, v(-0.048, 0.094, side * 0.087), 0.0035, 0.0035, 0.002);
   }
-  p.line(pine, v(0.111, 0.06, -0.018), v(0.111, 0.06, 0.018), 0.002);
+  const monogram = {
+    dylan: [
+      [-3, -4],
+      [-3, 4],
+      [0, 4],
+      [3, 2],
+      [3, -2],
+      [0, -4],
+      [-3, -4],
+    ],
+    jack: [
+      [-2, 4],
+      [3, 4],
+      [2, 4],
+      [2, -3],
+      [0, -4],
+      [-2, -4],
+      [-3, -2],
+    ],
+    romie: [
+      [-3, -4],
+      [-3, 4],
+      [1, 4],
+      [3, 2],
+      [2, 0],
+      [-3, 0],
+      [0, 0],
+      [3, -4],
+    ],
+  }[id];
+  const stitch = ([x, y]: number[]) => v(0.111 - y * 0.001, 0.071 + y * 0.005, -x * 0.005);
+  for (let j = 1; j < monogram.length; j++)
+    p.line(mark, stitch(monogram[j - 1]), stitch(monogram[j]), 0.0039);
   return p;
 }
 
-function shoe() {
+function shoe({ accent }: Kit) {
   const p = new Part();
   p.form(
     ivory,
@@ -214,9 +280,9 @@ function shoe() {
     24,
   );
   p.oval(leather, v(0.072, 0.013), 0.166, 0.009, 0.064, 0, 24);
-  p.oval(pine, v(-0.073, 0.081), 0.019, 0.04, 0.045, -0.19);
+  p.oval(accent, v(-0.073, 0.081), 0.019, 0.04, 0.045, -0.19);
   for (const side of [-1, 1]) {
-    p.line(pine, v(0.015, 0.052, side * 0.06), v(0.071, 0.086, side * 0.058), 0.008, 0.004);
+    p.line(accent, v(0.015, 0.052, side * 0.06), v(0.071, 0.086, side * 0.058), 0.008, 0.004);
     for (let j = 0; j < 4; j++)
       p.line(
         pearl,
@@ -228,10 +294,11 @@ function shoe() {
   return p;
 }
 
-function belt() {
+function belt({ pants }: Kit) {
+  const seam = tint(pants, 0.62).getHex();
   const p = new Part();
   p.form(
-    navy,
+    pants,
     [
       [-0.106, 0.039, 0.068],
       [-0.081, 0.115, 0.153, -0.006],
@@ -256,50 +323,58 @@ function belt() {
   p.box(leather, v(0.143, 0.088), 0.002, 0.027, 0.048);
   for (const s of [-1, 1]) {
     for (const a of [0.6, 1.74, 2.66]) {
-      p.box(navy, v(0.137 * Math.cos(a), 0.087, s * 0.183 * Math.sin(a)), 0.009, 0.053, 0.017, 0, -s * a);
+      p.box(pants, v(0.137 * Math.cos(a), 0.087, s * 0.183 * Math.sin(a)), 0.009, 0.053, 0.017, 0, -s * a);
     }
-    p.line(0x152439, v(-0.149, 0.01, s * 0.029), v(-0.126, 0.006, s * 0.104), 0.004);
-    p.line(0x152439, v(-0.126, 0.006, s * 0.104), v(-0.092, 0.003, s * 0.15), 0.004);
-    p.line(0x17283d, v(0.073, 0.067, s * 0.152), v(-0.006, -0.022, s * 0.191), 0.004);
+    p.line(seam, v(-0.149, 0.01, s * 0.029), v(-0.126, 0.006, s * 0.104), 0.004);
+    p.line(seam, v(-0.126, 0.006, s * 0.104), v(-0.092, 0.003, s * 0.15), 0.004);
+    p.line(seam, v(0.073, 0.067, s * 0.152), v(-0.006, -0.022, s * 0.191), 0.004);
   }
   return p;
 }
 
-function collar() {
+function collar({ polo, accent }: Kit) {
   const p = new Part();
-  p.form(ivory, [
+  const shade = tint(polo, 0.72).getHex();
+  p.form(polo, [
     [-0.011, 0.123, 0.115],
     [0.049, 0.111, 0.108, 0, 0.95],
     [0.079, 0.091, 0.099],
     [0.079, 0.081, 0.081, 0, 0.67],
   ]);
-  p.form(pine, [
+  p.form(accent, [
     [0.059, 0.106, 0.106],
     [0.064, 0.104, 0.105],
   ]);
   for (const s of [-1, 1]) {
-    p.box(pearl, v(0.104, 0.013, 0.057 * s), 0.019, 0.103, 0.058, 0.37, -s * 0.36);
-    p.line(ivory, v(0.115, 0.062, s * 0.021), v(0.131, -0.039, s * 0.047), 0.009, 0.005);
+    const collarTip = v(0.15, -0.032, 0.049 * s);
+    const edge = v(0.112, 0.063, 0.015 * s);
+    const back = v(0.081, 0.053, 0.099 * s);
+    p.triangle(shade, collarTip, s > 0 ? edge : back, s > 0 ? back : edge);
+    p.line(polo, edge, collarTip, 0.005, 0.003);
   }
-  p.line(0xd0c8b7, v(0.136, -0.015), v(0.152, -0.126), 0.007);
-  for (const y of [-0.045, -0.088, -0.118]) p.oval(ivory, v(0.141 - y * 0.156, y), 0.005, 0.005, 0.005);
+  p.line(shade, v(0.145, -0.015), v(0.157, -0.126), 0.007);
+  for (const y of [-0.045, -0.088, -0.118]) p.oval(ivory, v(0.15 - y * 0.111, y), 0.005, 0.005, 0.005);
+  // Embroidered flag on the chest.
+  p.line(accent, v(0.147, -0.131, -0.092), v(0.146, -0.092, -0.092), 0.0026);
+  p.line(accent, v(0.146, -0.097, -0.092), v(0.137, -0.098, -0.113), 0.007, 0.003);
   return p;
 }
 
-function hands() {
+function gripAndGlove({ accent }: Kit) {
   const p = new Part();
   p.line(rubber, v(0, -0.16), v(0, 0.171), 0.012, 0.017);
   p.line(pearl, v(0, 0.158), v(0, 0.163), 0.0175);
-  for (const s of [-1, 1]) {
-    const c = s === 1 ? ivory : skin;
-    p.oval(c, v(-0.012, 0.049 * s, -0.013 * s), 0.043, 0.062, 0.038, -0.12);
-    for (let j = 0; j < 4; j++) {
-      p.oval(c, v(0.012, 0.05 * s + (j - 1.5) * 0.023, 0.003 * s), 0.023, 0.013, 0.036, 0.11);
-    }
-    p.oval(c, v(0.003, 0.045 * s - 0.03, -0.034 * s), 0.019, 0.043, 0.016, -0.35);
-  }
-  p.box(pine, v(-0.023, 0.073, -0.048), 0.021, 0.029, 0.006);
+  fingers(p, ivory, 1);
+  p.box(accent, v(-0.023, 0.073, -0.048), 0.021, 0.029, 0.006);
   return p;
+}
+
+function fingers(p: Part, c: number, s: number) {
+  p.oval(c, v(-0.012, 0.049 * s, -0.013 * s), 0.043, 0.062, 0.038, -0.12);
+  for (let j = 0; j < 4; j++) {
+    p.oval(c, v(0.012, 0.05 * s + (j - 1.5) * 0.023, 0.003 * s), 0.023, 0.013, 0.036, 0.11);
+  }
+  p.oval(c, v(0.003, 0.045 * s - 0.03, -0.034 * s), 0.019, 0.043, 0.016, -0.35);
 }
 
 function clubHead(kind: "driver" | "iron" | "putter") {
@@ -448,6 +523,7 @@ const arm: Ring[] = [
 ];
 
 function drape(
+  kit: Kit,
   s: ReturnType<typeof surface>,
   start: Point,
   middle: Point,
@@ -469,9 +545,9 @@ function drape(
     front.crossVectors(axis, across).normalize();
     side.crossVectors(front, axis);
     center.addScaledVector(front, shift);
-    let color = navy;
+    let color = kit.pants;
     if (isArm) {
-      color = t < 1.38 ? skin : t >= 1.424 && t <= 1.439 ? pine : ivory;
+      color = t < 1.38 ? kit.skin : t >= 1.424 && t <= 1.439 ? kit.accent : kit.polo;
       if (lead && t <= 0.045) color = ivory;
     }
     const fold = isArm ? (t > 1.45 ? 0.003 : 0) : t < 0.15 || Math.abs(1 - t) < 0.15 ? 0.004 : 0.001;
@@ -489,26 +565,48 @@ const polo: Ring[] = [
   [0.183, 0.149, 0.186],
   [0.226, 0.145, 0.187],
   [0.314, 0.148, 0.198],
+  [0.336, 0.15, 0.203],
+  [0.338, 0.15, 0.203],
+  [0.348, 0.151, 0.206],
+  [0.35, 0.151, 0.206],
+  [0.362, 0.152, 0.21],
+  [0.364, 0.152, 0.21],
+  [0.395, 0.155, 0.217],
+  [0.397, 0.155, 0.217],
   [0.422, 0.158, 0.223],
-  [0.493, 0.153, 0.233],
-  [0.548, 0.142, 0.237],
-  [0.58, 0.114, 0.214],
-  [0.61, 0.097, 0.154],
-  [0.635, 0.082, 0.091],
+  [0.493, 0.153, 0.226],
+  [0.538, 0.142, 0.223],
+  [0.566, 0.123, 0.188],
+  [0.588, 0.111, 0.135],
+  [0.615, 0.091, 0.096],
 ];
 
-export function createGolfer() {
+export function createGolfer(id: PlayerId = "dylan") {
+  const kit = players[id];
+  const group = new THREE.Group();
+  group.name = kit.name;
   const root = new THREE.Group();
-  root.name = "Golfer";
+  group.add(root);
+  // Local neutral stance, heel to cap. Keep world units in yards.
+  const stature = kit.inches / 36;
+  const hipHeight = 1.02,
+    neckHeight = 0.247;
+  const scale = stature / (hipHeight + 0.55 + neckHeight + 0.15);
+  root.scale.setScalar(scale);
   const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
   const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.29, metalness: 0.37 });
-  const head = portrait().build(root, cloth);
-  const waist = belt().build(root, cloth);
-  const neckline = collar().build(root, cloth);
+  const head = portrait(id, kit).build(root, cloth);
+  head.name = "Head";
+  const waist = belt(kit).build(root, cloth);
+  const neckline = collar(kit).build(root, cloth);
   const neckPart = new Part();
-  neckPart.line(tan, v(), v(0, 1), 0.073, 0.066, 16);
+  neckPart.line(tint(kit.skin, 0.83).getHex(), v(), v(0, 1), 0.073, 0.066, 16);
   const neck = neckPart.build(root, cloth);
-  const grip = hands().build(root, cloth);
+  const grip = gripAndGlove(kit).build(root, cloth);
+  grip.name = "Grip";
+  const handPart = new Part();
+  fingers(handPart, kit.skin, -1);
+  const rightHand = handPart.build(root, cloth);
   const rod = new Part();
   rod.line(silver, v(0, -1), v(), 0.006, 0.009, 10);
   rod.line(rubber, v(0, -0.95), v(0, -0.925), 0.007, 0.007);
@@ -518,6 +616,8 @@ export function createGolfer() {
     iron: clubHead("iron").build(grip, metal),
     putter: clubHead("putter").build(grip, metal),
   };
+
+  for (const mesh of Object.values(heads)) mesh.name = "Clubhead";
 
   function clothSurface(rows: number, sides: number) {
     const s = surface(rows, sides);
@@ -549,7 +649,7 @@ export function createGolfer() {
   const shirt = clothSurface(polo.length, 28);
   const limbs = [-1, 1].map((sign) => ({
     sign,
-    shoe: shoe().build(root, cloth),
+    shoe: shoe(kit).build(root, cloth),
     shadow: new THREE.Mesh(patch, shadowMaterial),
     arm: clothSurface(arm.length, 16),
     leg: clothSurface(trousers.length, 20),
@@ -557,11 +657,14 @@ export function createGolfer() {
 
   root.add(...limbs.map((limb) => limb.shadow));
 
-  function pose(phase: number, power: number, putt: boolean, club: string, time: number) {
+  function pose(phase: number, power: number, putt: boolean, club: string, time: number, standing = false) {
     const fit = fitClub(club, putt);
-    const length = fit.length,
+    const length = standing ? 1.02 : fit.length,
       lie = fit.lie * rad;
-    const address = fit.offset.clone().add(v(-Math.cos(lie) * length, Math.sin(lie) * length));
+    const address = fit.offset
+      .clone()
+      .divideScalar(scale)
+      .add(v(-Math.cos(lie) * length, Math.sin(lie) * length));
     const t = clamp(phase);
     const strength = 0.24 + 0.76 * clamp(power);
     // Trim both halves to the same fractional arc and blend the weight
@@ -577,7 +680,7 @@ export function createGolfer() {
       });
     }
     const [, dx, dy, dz, arc, hips, chest, bend, lean, shift, lift] = key;
-    const calm = t === 0 ? Math.sin(time * 1.8) * 0.003 : 0;
+    const calm = t === 0 ? Math.sin(time * (1.45 + kit.inches * 0.005)) * 0.003 : 0;
     const stroke =
       (0.09 + 0.25 * power) *
       (t < 0.4
@@ -587,12 +690,16 @@ export function createGolfer() {
           : -1);
     const angle = putt ? stroke : rad * arc;
     const spineTilt = putt ? 40 : bend + (0.918 - address.y) * 86;
-    const torso = frame(putt ? 0 : chest, spineTilt, putt ? -stroke * 24 : lean);
-    const pelvis = frame(putt ? 0 : hips, putt ? 4 : 6, 0);
+    const torso = standing
+      ? frame(-4, 1.5, 1)
+      : frame(putt ? 0 : chest, spineTilt, putt ? -stroke * 24 : lean);
+    const pelvis = standing ? frame(3, 1, -2) : frame(putt ? 0 : hips, putt ? 4 : 6, 0);
     const baseX = address.x - (putt ? 0.55 : 0.46);
     const baseZ = fit.type === "driver" ? 0.081 : 0.012;
     const weight = putt ? 0 : shift;
-    const hip = v(baseX + weight * 0.23, (putt ? 1.013 : 1.026) + weight * 0.32, baseZ - weight);
+    const hip = standing
+      ? v(0, hipHeight, id === "romie" ? -0.017 : 0.014)
+      : v(baseX + weight * 0.23, (putt ? 1.013 : 1.026) + weight * 0.32, baseZ - weight);
     const shoulder = hip.clone().addScaledVector(torso.up, 0.55 + calm);
     waist.position.copy(hip);
     waist.quaternion.copy(pelvis.orientation);
@@ -609,6 +716,8 @@ export function createGolfer() {
         .addScaledVector(pelvis.up, h * (1 - f))
         .addScaledVector(torso.up, (h + calm) * f)
         .addScaledVector(front, offset);
+      const stripe = id === "jack" && h >= 0.338 && h <= 0.395;
+      const tone = stripe ? (h <= 0.348 ? ivory : kit.accent) : kit.polo;
       shirt.ring(
         j,
         center,
@@ -616,18 +725,18 @@ export function createGolfer() {
         side,
         depth,
         width,
-        tint(ivory, shade),
-        h >= 0.12 && h < 0.24 ? 0.005 : 0.001,
+        tint(tone, shade),
+        h >= 0.12 && h < 0.24 ? 0.005 : 0,
       );
     });
     shirt.finish();
 
     const watch = putt ? 0 : clamp((t - 0.57) / 0.2) * Math.sqrt(strength);
-    const headTurn = mix(0.06, 1.58, watch);
-    head.position.copy(shoulder).addScaledVector(torso.up, 0.198);
+    const headTurn = standing ? 0.035 * Math.sin(time * 0.86 + kit.inches) : mix(0.06, 1.58, watch);
+    head.position.copy(shoulder).addScaledVector(torso.up, standing ? neckHeight : 0.198);
     head.position.x += 0.044 * Math.cos(headTurn);
     head.position.z -= 0.044 * Math.sin(headTurn);
-    head.rotation.set(0, headTurn, -mix(0.88, 0.045, watch), "YXZ");
+    head.rotation.set(0, headTurn, standing ? 0.025 : -mix(0.88, 0.045, watch), "YXZ");
     neck.position.copy(shoulder);
     const neckAxis = head.position.clone().sub(shoulder);
     neck.scale.y = neckAxis.length();
@@ -644,16 +753,29 @@ export function createGolfer() {
     // Keep the ball in view at address, then return the club to the line.
     const settle = 1 - THREE.MathUtils.smoothstep(t, 0, 0.19);
     handle.x -= (fit.type === "driver" ? 0.103 : 0.081) * settle;
+    if (standing) handle.set(0.231, length + 0.04 / scale, id === "romie" ? -0.409 : -0.365);
     grip.position.copy(handle);
     const up = direction.clone().negate();
     grip.quaternion.setFromRotationMatrix(
       new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up, tangent), up, tangent),
     );
+    if (standing) grip.rotation.set(0, Math.PI / 2, 0);
+    // Keep the club face and ball the same size in world space, irrespective
+    // of stature. Shaft length and grip height follow the golfer.
     shaft.scale.y = length;
     for (const [type, mesh] of Object.entries(heads)) {
       mesh.visible = type === fit.type;
       mesh.position.y = -length;
-      mesh.rotation.z = lie - Math.PI / 2;
+      mesh.rotation.z = standing ? 0 : lie - Math.PI / 2;
+      mesh.scale.setScalar(1 / scale);
+    }
+    const resting = id === "dylan" ? v(0.081, 1.02, 0.2) : v(0.055, 0.913, 0.261);
+    if (standing) {
+      rightHand.position.copy(resting);
+      rightHand.rotation.set(0, -1.52, 0.28);
+    } else {
+      rightHand.position.copy(handle);
+      rightHand.quaternion.copy(grip.quaternion);
     }
 
     for (const limb of limbs) {
@@ -662,8 +784,18 @@ export function createGolfer() {
       const yaw = lead ? 0.22 : -0.1;
       const heel = lead || putt ? 0 : lift * rad;
       const foot = limb.shoe;
-      const stance = putt ? 0.191 : fit.type === "driver" ? 0.281 : 0.245;
-      const ankleBase = v(baseX + 0.132, 0, baseZ + s * stance);
+      const stance = standing
+        ? id === "romie"
+          ? 0.212
+          : 0.171
+        : putt
+          ? 0.191
+          : fit.type === "driver"
+            ? 0.281
+            : 0.245;
+      const ankleBase = standing
+        ? v(lead ? 0.021 : -0.047, 0, s * stance)
+        : v(baseX + 0.132, 0, baseZ + s * stance);
       limb.shadow.position.copy(ankleBase).add(v(0.066 + heel * 0.135, 0.003).applyAxisAngle(Y, yaw));
       limb.shadow.rotation.y = yaw;
       limb.shadow.scale.x = 1 - heel * 0.55;
@@ -675,29 +807,41 @@ export function createGolfer() {
         .sub(pivot.clone().applyQuaternion(foot.quaternion));
       const ankle = v(0, 0.105).applyQuaternion(foot.quaternion).add(foot.position);
       const socket = hip.clone().addScaledVector(pelvis.side, s * 0.105);
-      const kneeBias = v(1, 0, lead ? -0.18 + (putt ? 0 : Math.max(0, hips) * 0.025) : -0.35 - heel * 2);
-      const knee = joint(ankle, socket, kneeBias, 0.495, 0.986, 0.024 + heel * 0.104);
-      drape(limb.leg, ankle, knee, socket, pelvis.front, false);
+      const kneeBias = standing
+        ? v(1, 0, s * 0.17)
+        : v(1, 0, lead ? -0.18 + (putt ? 0 : Math.max(0, hips) * 0.025) : -0.35 - heel * 2);
+      const knee = joint(ankle, socket, kneeBias, 0.495, standing ? 0.92 : 0.986, 0.024 + heel * 0.104);
+      drape(kit, limb.leg, ankle, knee, socket, pelvis.front, false);
 
-      const shoulderJoint = shoulder.clone().addScaledVector(torso.side, 0.201 * s);
-      const palm = handle.clone().addScaledVector(direction, 0.051 * s);
+      const shoulderJoint = shoulder.clone().addScaledVector(torso.side, (standing ? 0.19 : 0.201) * s);
+      if (standing) shoulderJoint.addScaledVector(torso.up, -0.057);
+      const palm = standing
+        ? lead
+          ? handle.clone().add(v(0, 0.05))
+          : resting.clone().add(v(0, -0.032))
+        : handle.clone().addScaledVector(direction, 0.051 * s);
       const wrist = between(palm, shoulderJoint, 0.046);
       const folded = putt ? 0 : clamp((Math.abs(arc) - 65) / 135);
       const release = putt ? 0 : THREE.MathUtils.smoothstep(t, 0.54, 0.63);
       const trailing = lead ? release : 1 - release;
-      const elbowGuide = v(-1, -0.15 - folded * 2, 0.53 * s);
+      const elbowGuide = standing
+        ? v(-0.8, 0, s * (id === "dylan" && !lead ? 0.89 : 0.46))
+        : v(-1, -0.15 - folded * 2, 0.53 * s);
       elbowGuide.x += trailing * folded * 1.45;
       const elbow = joint(
         wrist,
         shoulderJoint,
         elbowGuide,
         0.48,
-        mix(0.623, 0.674, trailing),
+        standing ? 0.605 : mix(0.623, 0.674, trailing),
         mix(0.016, 0.053, trailing),
       );
-      drape(limb.arm, wrist, elbow, shoulderJoint, torso.front, true, lead);
+      drape(kit, limb.arm, wrist, elbow, shoulderJoint, torso.front, true, lead);
     }
   }
   pose(0, 1, false, "Driver", 0);
-  return { root, pose };
+  function posePortrait(time = 0) {
+    pose(0, 1, false, "Driver", time, true);
+  }
+  return { root: group, pose, posePortrait };
 }

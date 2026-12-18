@@ -1,7 +1,9 @@
 import { type Point, type Hole, holes, tees, makeHole, distance, clamp } from "./terrain";
 import { type Setup, type Shot, type Wind, clubRange, available } from "./shots";
+import { type PlayerId, isPlayerId } from "./players";
 
 export type Round = {
+  player: PlayerId;
   first: number;
   last: number;
   index: number;
@@ -13,8 +15,15 @@ export type Round = {
   timed: boolean;
 };
 export const gameKey = "baker.round.v1";
-export function newRound(first: number, last: number, teeBox: number, timed: boolean): Round {
+export function newRound(
+  first: number,
+  last: number,
+  teeBox: number,
+  timed: boolean,
+  player: PlayerId = "dylan",
+): Round {
   return {
+    player,
     first,
     last,
     index: first,
@@ -74,6 +83,8 @@ export function readRound(): Round | null {
     )
       return null;
     if (["out", "water"].includes(makeHole(r.index, r.teeBox).lie(r.start.x, r.start.y))) return null;
+    // Rounds saved before golfer selection still have a valid ball position and scorecard.
+    if (!isPlayerId(r.player)) r.player = "dylan";
     return r;
   } catch {
     return null;
