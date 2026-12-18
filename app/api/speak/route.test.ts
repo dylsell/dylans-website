@@ -53,6 +53,7 @@ test("only a family session can request approved arcade lines and repeated reque
   assert.equal((await post("Left!", "personal_auth=invalid")).status, 401);
   const error = await post("Right!");
   assert.equal(error.status, 503);
+  assert.equal(error.headers.get("X-Voice-Error"), "openai-unavailable");
   assert.equal(await error.text(), "");
   assert.equal(calls, 2);
 });
@@ -72,6 +73,12 @@ test("Realtime accepts only complete scripted audio and produces mono 24 kHz WAV
   assert.equal(wav.readUInt32LE(24), 24000);
   assert.equal(wav.readUInt16LE(22), 1);
   assert.deepEqual(wav.subarray(44), samples);
+  const multiple = clip();
+  multiple({ type: "audio-transcript-done", transcript: "Other words." });
+  assert.throws(() => multiple({ type: "audio-transcript-done", transcript: "One." }));
+  const mixed = recording("One!");
+  mixed({ type: "audio-delta", delta: samples.toString("base64"), itemId: "one" });
+  assert.throws(() => mixed({ type: "audio-transcript-done", itemId: "two", transcript: "One." }));
   const wrong = clip();
   wrong({ type: "audio-transcript-done", transcript: "One! Extra words" });
   assert.throws(() => wrong(done));

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.175",
+    "@ai-sdk/openai": "^4.0.140",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",

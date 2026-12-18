@@ -15,7 +15,7 @@ async function download(text: string) {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/")) {
-      if (response.status !== 400) retryAfter = Date.now() + 30000;
+      if (response.status !== 400 && response.status !== 422) retryAfter = Date.now() + 30000;
       return;
     }
     const data = await response.arrayBuffer();
