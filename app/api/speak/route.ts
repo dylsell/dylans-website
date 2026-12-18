@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PERSONAL_AUTH_COOKIE, verifyPersonalSessionToken } from "../../../lib/personalAuth";
 import { isArcadePhrase } from "../../personal/kids/_arcade/phrases";
-import { synthesize, type Clip } from "./openai";
+import { synthesize, voiceFailure, type Clip } from "./openai";
 
 export const runtime = "nodejs";
 const clips = new Map<string, Clip>();
@@ -52,8 +52,11 @@ export async function POST(req: NextRequest) {
       clip = await job;
     } catch (error) {
       // Never log the request, provider headers, or children's lines.
-      console.warn("Arcade speech unavailable", error instanceof Error ? error.name : "Unknown");
-      return fail(503);
+      const reason = voiceFailure(error);
+      console.warn("Arcade speech unavailable", reason);
+      const response = fail(reason === "script" ? 422 : 503);
+      response.headers.set("X-Voice-Error", reason);
+      return response;
     }
   }
   return new NextResponse(new Uint8Array(clip.bytes), {

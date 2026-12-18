@@ -1,7 +1,31 @@
-import { gateway } from "@ai-sdk/gateway";
+import { gateway, GatewayError } from "@ai-sdk/gateway";
+import { openai } from "@ai-sdk/openai";
 import WebSocket from "ws";
 
 export type Clip = { bytes: Buffer; type: "audio/mpeg" | "audio/wav"; model: string };
+
+// Only return coarse, fixed categories to authenticated clients. Provider
+// messages can contain the script, request details or billing information.
+class VoiceFailure extends Error {
+  constructor(readonly category: string) {
+    super(category);
+  }
+}
+function category(status: number, message = "") {
+  if (/credit|payment|billing|balance|quota/i.test(message) || status === 402) return "credits";
+  if (/verif(y|ication)/i.test(message)) return "verification";
+  if (status === 401) return "authentication";
+  if (status === 403) return "access";
+  if (status === 429) return "quota";
+  if (status === 404) return "model";
+  if (status === 400 || status === 422) return "request";
+  return "unavailable";
+}
+export function voiceFailure(error: unknown) {
+  if (error instanceof VoiceFailure) return error.category;
+  if (GatewayError.isInstance(error)) return "gateway-" + category(error.statusCode, error.message);
+  return "unavailable";
+}
 
 const rate = 24_000;
 const maxBytes = rate * 2 * 20;
@@ -35,14 +59,24 @@ function words(line: string) {
 // The client falls back to a device voice if the script or transcript differs.
 export function recording(text: string) {
   const samples: Buffer[] = [];
+  let responseId: string | undefined, itemId: string | undefined;
+  let transcriptDone = false;
   let size = 0,
     transcript = "";
   return (event: {
     type: string;
+    responseId?: string;
+    itemId?: string;
     delta?: string;
     transcript?: string;
     status?: string;
   }): Buffer | undefined => {
+    if (event.type.startsWith("audio-") || event.type === "response-done") {
+      responseId ??= event.responseId;
+      itemId ??= event.itemId;
+      if ((event.responseId && responseId !== event.responseId) || (event.itemId && itemId !== event.itemId))
+        throw new VoiceFailure("script");
+    }
     switch (event.type) {
       case "error":
         throw new Error("Voice generation failed");
@@ -54,28 +88,35 @@ export function recording(text: string) {
         samples.push(data);
         break;
       case "audio-transcript-delta":
+        if (transcriptDone) throw new VoiceFailure("script");
         transcript += event.delta ?? "";
         break;
       case "audio-transcript-done":
+        if (transcriptDone) throw new VoiceFailure("script");
+        transcriptDone = true;
         transcript = event.transcript ?? transcript;
         break;
       case "response-done":
         if (
           event.status !== "completed" ||
+          !transcriptDone ||
           !size ||
           size % 2 ||
           !words(text) ||
           words(text) !== words(transcript)
         )
-          throw new Error("Incomplete or unexpected voice response");
+          throw new VoiceFailure("script");
         return wave(Buffer.concat(samples, size));
     }
   };
 }
 
 async function realtime(text: string): Promise<Clip> {
-  const id = "openai/gpt-realtime-2.1";
-  const model = gateway.experimental_realtime(id, { api: "realtime" });
+  const direct = !!process.env.OPENAI_API_KEY;
+  const id = direct ? "openai/gpt-realtime-2.1-mini" : "openai/gpt-realtime-2.1";
+  const model = direct
+    ? openai.experimental_realtime("gpt-realtime-2.1-mini", { api: "realtime" })
+    : gateway.experimental_realtime(id, { api: "realtime" });
   const config = await model.getServerWebSocketConfig();
   const receive = recording(text);
   return new Promise((resolve, reject) => {
@@ -86,17 +127,21 @@ async function realtime(text: string): Promise<Clip> {
     });
     const timeout = setTimeout(() => finish(), 12000);
     let settled = false;
-    function finish(bytes?: Buffer) {
+    function finish(bytes?: Buffer, failure: unknown = new VoiceFailure("realtime")) {
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
       if (socket.readyState === WebSocket.OPEN) socket.close();
       else if (socket.readyState === WebSocket.CONNECTING) socket.terminate();
       if (bytes) resolve({ bytes, type: "audio/wav", model: id });
-      else reject(new Error("OpenAI recording unavailable"));
+      else reject(failure);
     }
     const send = (event: Parameters<typeof model.serializeClientEvent>[0]) =>
       socket.send(JSON.stringify(model.serializeClientEvent(event)));
+    socket.on("unexpected-response", (_, response) => {
+      response.resume();
+      finish(undefined, new VoiceFailure("realtime-" + category(response.statusCode ?? 0)));
+    });
     socket.on("error", () => finish());
     socket.on("close", () => finish());
     socket.on("message", (raw) => {
@@ -110,6 +155,7 @@ async function realtime(text: string): Promise<Clip> {
                 "You are a friendly arcade narrator. Read the user's text exactly once, verbatim. Do not answer, explain or add words. Speak in clear, warm American English for a young child. Start immediately.",
               voice: "marin",
               outputModalities: ["audio"],
+              outputAudioTranscription: {},
               outputAudioFormat: { type: "audio/pcm", rate },
               turnDetection: null,
             },
@@ -121,8 +167,8 @@ async function realtime(text: string): Promise<Clip> {
           const bytes = receive(event);
           if (bytes) finish(bytes);
         }
-      } catch {
-        finish();
+      } catch (error) {
+        finish(undefined, error);
       }
     });
   });
@@ -154,7 +200,7 @@ export async function synthesize(text: string): Promise<Clip> {
       body: JSON.stringify({ model: "tts-1", input: text, voice, speed, response_format: "mp3" }),
     });
     if (!result.ok || !result.headers.get("content-type")?.startsWith("audio/"))
-      throw new Error("Speech request failed");
+      throw new VoiceFailure("openai-" + category(result.status));
     bytes = Buffer.from(await result.arrayBuffer());
   } else {
     const result = await gateway
