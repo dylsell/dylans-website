@@ -41,7 +41,7 @@ function CustomObjects() {
   return (
     <>
       <Section
-        title="Give the house its own record"
+        title="What’s so custom about a house?"
         sources={[
           [
             "My launch essay",
@@ -58,10 +58,11 @@ function CustomObjects() {
         ]}
       >
         <p>
-          In our launch demo, the house was 16 Cherry Street in Somerville. You
-          could put that address on a contact, but what happens when the seller
-          changes the price? You’d have to find every interested buyer and
-          update the same fact over and over.
+          If you’re a real estate agent, there’s nothing particularly
+          “custom” about a listing. Take 16 Cherry Street in Somerville,
+          the house in our launch demo. You could put the asking price on
+          each interested buyer’s contact record. Now the seller drops the
+          price. How many records do you have to update?
         </p>
         <p>
           As the product manager for Custom Objects, I worked with the CRM team
@@ -91,10 +92,10 @@ function CustomObjects() {
         ]}
       >
         <p>
-          We usually shipped the smallest useful piece first. Here, the smallest
-          useful piece was surprisingly big. A broker needed to import listings,
-          run a workflow when a price changed and report on inventory. A new
-          table alone would have sent them right back to a spreadsheet.
+          At HubSpot, we usually launched the smallest useful piece first.
+          With Custom Objects, that piece was bigger than usual. What good is a listing
+          if you can’t import it, trigger a workflow when the price changes
+          or include it in a report?
         </p>
         <p>
           HubSpot made this a company-wide P0, our highest priority. Teams
@@ -165,18 +166,17 @@ function ChatSpot() {
         ]}
       >
         <p>
-          I’d been following ChatSpot since Dharmesh launched it in March 2023.
-          When I came back in April to lead product for AI Innovation, I asked
-          anyone trying it for work to send me a message. By the following
-          Monday, I was writing the first weekly update.
+          When I rejoined HubSpot in April 2023 to lead product for AI
+          Innovation, I asked people using ChatSpot at work to get in touch.
+          I wanted to know what they were doing with it. The following Monday
+          I started sharing what we were doing with it, too.
         </p>
         <p>
-          The early team did double duty. We built the parts that understood a
-          request and the tools that did something with it. For a search like
-          “find SaaS companies in Massachusetts,” the model figured out what
-          kind of search to run. We turned that into a query for Clearbit and
-          gave the rep a way to add a match to HubSpot. Dharmesh and I are
-          co-inventors on the resulting AI concierge patent application.
+          Take a prompt from our INBOUND demo. <em>Find SaaS companies in
+          Massachusetts.</em> The model figured out what you were asking for.
+          We turned that into a Clearbit search and gave you a way to add
+          a company to HubSpot right from the results. Dharmesh and I are
+          co-inventors on the AI concierge patent application.
         </p>
       </Section>
       <Section
@@ -206,29 +206,27 @@ function ChatSpot() {
       >
         <p>
           <strong className="text-paper">
-            Speed mattered more than the model number.
+            We went back to GPT-3.5 for some responses.
           </strong>{" "}
-          A month after we introduced GPT-4, we moved some responses back to
-          GPT-3.5. That cut the wait right where a rep might be working through
-          a list of prospects. We also made funding results easier to scan and
-          added the next action right there in the answer.
+          Yes, a month after introducing GPT-4. If you’re working through
+          a long list of companies, those extra seconds add up.
+          We also made funding details easier to scan and put the next
+          action right in the results.
         </p>
         <p>
-          <strong className="text-paper">The demos kept us honest.</strong> On
-          June 20, I had to explain why even “create contact” sometimes failed.
-          We steered people toward templates while we fixed CRM prompts. Eight
-          days later I could show several working again, along with a way to
-          send a teammate a link to the exact template. In July, we added
-          settings that let ChatSpot pick up a person’s writing style.
+          <strong className="text-paper">Even “create contact” was hit or miss.</strong>{" "}
+          On June 20 I pointed people to templates while we fixed the
+          CRM prompts. Eight days later I got to demo several of them working
+          again. In July we added a way to teach ChatSpot your writing style.
         </p>
         <p>
           <strong className="text-paper">
-            The routine jobs were worth watching.
+            Catch me up before my call.
           </strong>{" "}
-          On August 9 we shipped CRM record summaries. Three weeks later, they
-          were already on our list of five favorite prompts. Reading a long
-          trail of notes before a call was exactly the sort of chore we could
-          take away.
+          On August 9 we launched CRM record summaries. Less than a month
+          later, summaries made the list of ChatSpot users’ five favorite prompts.
+          If you’ve ever tried to read a year’s worth of notes in the two
+          minutes before a meeting, you can probably guess why.
         </p>
       </Section>
       <Section
@@ -294,15 +292,15 @@ function Breeze() {
         ]}
       >
         <p>
-          By 2024, teams across HubSpot were building AI into dozens of places.
-          A customer could be using it to write an email, summarize a ticket and
-          research a company without knowing what else was available.
+          By 2024 you could use AI in HubSpot to write an email, summarize
+          a ticket and research a company. You could also use one of those
+          features every day and have no idea the other two existed.
         </p>
         <p>
-          I kicked off Breeze and led the launch across HubSpot. My job was to
-          bring the product, engineering, design, brand, marketing and commercial
-          teams together. We had to agree on what we’d build, what we’d call it,
-          how we’d price it and how we’d introduce it to customers.
+          I kicked off Breeze and led the launch across HubSpot. Getting
+          there meant working with product, engineering, design, brand,
+          marketing and sales. We had to decide what to build together,
+          what to call it, how to price it and how to explain it to customers.
         </p>
         <p>
           Jennifer Stone, Nik Skogsberg and Amy Marino were part of the naming
@@ -373,9 +371,8 @@ function Breeze() {
         ]}
       >
         <p>
-          Our go-to-market plan gave everyone a place to start and each team a
-          reason to go deeper. We opened the Copilot beta to every HubSpot tier,
-          including Free. We introduced the agents through the products people
+          We opened the Copilot beta to everyone, including customers on
+          the free plan. We introduced the agents through the products people
           already used. For example, Service Hub Professional and Enterprise
           customers could try Customer Agent in public beta, while their peers
           in Marketing Hub could join the private beta for Social Media Agent.
@@ -408,8 +405,9 @@ function Breeze() {
         sources={[["Launch credits from Jennifer Stone", launchRecap]]}
       >
         <p>
-          The people on stage were a small part of this. Alongside the
-          presenters, our AI product team included Andi Lozano, Lucy Solaski,
+          I got to present Breeze, and I wish we could have fit everyone
+          who built it on stage. Our AI product team included
+          Andi Lozano, Lucy Solaski,
           Adam Stevenson, Teddy Burns, Lukas Pleva, Amanda Schumacher, Kelly
           Yuen and Jessica Park.
         </p>
@@ -458,7 +456,7 @@ function Agents() {
         </p>
       </Section>
       <Section
-        title="A call recap you can check"
+        title="Did it put the follow-ups first?"
         sources={[
           [
             "The full Call Recap demo · 4:36",
@@ -471,16 +469,14 @@ function Agents() {
         ]}
       >
         <p>
-          For the demo, I picked a job I knew from my time on Calling. I
-          installed Call Recap Agent and added one instruction to the prompt our
-          team had written. Put the follow-ups at the top of the notes. Then I
-          gave it a transcript, a company domain and a contact email.
+          Having spent time on the Calling team, I figured I’d try Call
+          Recap Agent. I installed it, added one line to the instructions
+          in Studio and gave it a transcript, a company domain and a contact
+          email.
         </p>
         <p>
-          The important moment came when I opened the CRM. The agent had logged
-          the note on the record, with the action items first. You could look at
-          the same screen a rep would open after a call and see whether the
-          instruction had worked.
+          I opened the CRM record. There was the note from the call, with
+          the action items right at the top.
         </p>
         <p>
           Our engineering and design teams made that possible by giving agents
@@ -498,10 +494,10 @@ function Agents() {
         ]}
       >
         <p>
-          Britney Talty at Ashby gave us a way to measure the value of that
-          demo. Her customer success team had been spending about half an hour
-          on admin after a call. With Call Recap Agent, they had notes in the
-          CRM and a follow-up email nearly ready to send in about 30 seconds.
+          Britney Talty at Ashby put that demo in perspective. Her customer
+          success team used to spend about 30 minutes on admin after a call.
+          With Call Recap Agent, they had notes in the CRM and a follow-up
+          email nearly ready to send in about 30 seconds.
         </p>
         <p>
           Cheema, a software engineer at Sendoso, connected a custom tool so an

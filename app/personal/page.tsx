@@ -30,11 +30,10 @@ export default async function PersonalLanding({
               Personal
             </p>
             <h1 className="mb-4 font-display text-6xl text-paper">
-              The <em className="text-amber">lab.</em>
+              Family <em className="text-amber">games.</em>
             </h1>
             <p className="mb-10 text-muted">
-              Family-only builds live here. If you have the password, you know
-              why.
+              I built a few games for my family. You’ll need the password to play.
             </p>
             <Gate redirectTo={redirectTo} />
           </div>
@@ -52,11 +51,10 @@ export default async function PersonalLanding({
             Personal
           </p>
           <h1 className="mb-4 font-display text-6xl text-paper">
-            The <em className="text-amber">lab.</em>
+            Family <em className="text-amber">games.</em>
           </h1>
           <p className="mb-12 text-muted">
-            Things I&rsquo;ve built that aren&rsquo;t meant for the world —
-            just for the people in mine.
+            We’ve got pizza, hockey and 18 holes of mini golf. Take your pick.
           </p>
 
           <div className="grid grid-cols-1 gap-4">
@@ -71,7 +69,7 @@ export default async function PersonalLanding({
                 Bradley&rsquo;s games
               </h2>
               <p className="mt-2 text-sm text-muted">
-                Arcade builds for my toughest stakeholder.
+                Pick a game and start collecting stars.
               </p>
               <p className="mt-6 font-mono text-sm text-faint transition-all group-hover:translate-x-1 group-hover:text-amber">
                 →

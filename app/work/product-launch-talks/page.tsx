@@ -23,7 +23,7 @@ const talks = [
     location: "Boston, MA",
     label: "With Jennifer Stone",
     description:
-      "Jennifer Stone and I showed how the ChatSpot beta worked six months after the alpha launched. We followed a company search from the first prompt to the results, then demonstrated how to add a contact, log a note and build a report in plain English.",
+      "Jennifer Stone and I started with a search for SaaS companies in Massachusetts. We added a contact, logged a note and somehow decided the demo needed a reporting lightning round, too.",
     tags: ["AI assistant", "CRM", "Natural language"],
   },
   {
@@ -35,7 +35,7 @@ const talks = [
     location: "Boston, MA",
     label: "With Kieran Flanagan",
     description:
-      "Kieran Flanagan shared how he used AI in his own marketing work. I introduced the three parts of Breeze and showed what our teams had built, from Copilot inside a deal record to four specialist agents and data enrichment with Breeze Intelligence.",
+      "Kieran Flanagan shared how he used AI in his own marketing. I introduced Breeze and showed how Copilot could answer a question about a deal while you were still looking at it.",
     tags: ["AI platform", "Copilot", "Agents", "Intelligence"],
   },
   {
@@ -47,7 +47,7 @@ const talks = [
     location: "San Francisco, CA",
     label: "Breeze Studio and Marketplace",
     description:
-      "Our teams brought more than 20 agents and assistants to Breeze Marketplace. I showed how to install Call Recap Agent, change its instructions in Studio and verify the note it logged on a CRM record.",
+      "I installed Call Recap Agent from the new Marketplace and asked it to put follow-ups first. The fun part was opening the CRM record to see what it actually wrote.",
     tags: ["AI agents", "Agentic AI", "Marketplace"],
   },
   {
@@ -60,7 +60,7 @@ const talks = [
     location: "June 24, 2026",
     label: "Agents for physical operations",
     description:
-      "David Gal and I walked through the new tools we introduced at Samsara Beyond. In Agent Studio, fleet teams can set permissions and preview how an agent behaves before it goes live. We opened early access with 15+ templates and expanded to 25+ at general availability in October.",
+      "David Gal and I walked through Agent Studio at launch. How do you tell an agent what it’s allowed to do? And how do you test it before it calls a driver? We started with 15+ templates in June and had 25+ by October.",
     tags: ["Agent Studio", "Voice agents", "Fleet operations"],
   },
 ];
@@ -85,8 +85,9 @@ export default function ProductLaunchTalks() {
             Launch talks <em className="text-amber">&amp; demos.</em>
           </h1>
           <p className="mb-20 max-w-xl text-lg text-muted">
-            From three years on the INBOUND main stage at HubSpot to
-            launching Agent Studio at Samsara.
+            I got to launch a product on the INBOUND main stage three years
+            in a row. Here are those talks, plus a walkthrough of what we’ve
+            been working on at Samsara.
           </p>
 
           <div className="space-y-20">

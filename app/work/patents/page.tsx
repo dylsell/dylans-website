@@ -21,7 +21,7 @@ const patents = [
     number: "US20240211439A1",
     title: "AI/ML Concierge for a Multi-Client Distributed System",
     description:
-      "A conversational interface for creating reports, drafting documents and managing CRM records with natural language.",
+      "Ask for a report, draft a document or update a contact in your CRM, all in the same conversation.",
     coInventors: ["Dharmesh Shah"],
     href: "https://patents.google.com/patent/US20240211439A1/en",
     featured: true,
@@ -31,7 +31,7 @@ const patents = [
     title:
       "Multi-Service Business Platform System Having Entity Resolution Systems and Methods",
     description:
-      "An AI/ML system for identifying and resolving duplicate business entities across large datasets using vectorization, neural networks, and companion matrix scoring.",
+      "Two records have different names and the same website. Are they the same company? We built a way to find likely matches across a CRM.",
     coInventors: entityResolutionInventors,
     href: "https://patents.google.com/patent/US12386797B2/en",
     featured: false,
@@ -41,7 +41,7 @@ const patents = [
     title:
       "Multi-Service Business Platform System Having Custom Object Systems and Methods",
     description:
-      "A flexible CRM platform enabling businesses to define arbitrary custom objects and apply workflow automation, reporting, and analytics without preset data structures.",
+      "A real estate firm tracks listings. A training company tracks courses. We made it possible for both to build reports and workflows around the records they need.",
     coInventors: customObjectsInventors,
     href: "https://patents.google.com/patent/US12511256B2/en",
     featured: false,
@@ -65,11 +65,12 @@ export default function Patents() {
             Intellectual property
           </p>
           <h1 className="mb-6 font-display text-6xl leading-[0.98] text-paper sm:text-7xl">
-            On the <em className="text-amber">record.</em>
+            Patents <em className="text-amber">&amp; people.</em>
           </h1>
           <p className="mb-16 max-w-xl text-lg text-muted">
-            Two patents and a published application from my years at HubSpot.
-            Each one was a collaboration.
+            I’m a co-inventor on two patents and one published application
+            from my time at HubSpot. The titles are a mouthful, so I’ve
+            included a quick explanation of each.
           </p>
 
           <div className="space-y-6">

@@ -14,7 +14,7 @@ export default function Footer() {
         <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-display text-3xl text-paper sm:text-4xl">
-              Building something real?
+              What are you working on?
             </p>
             <a
               href="https://linkedin.com/in/dylsell"
@@ -22,7 +22,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="mt-2 inline-block font-display text-3xl italic text-amber transition-colors hover:text-amber-bright sm:text-4xl"
             >
-              Let&rsquo;s talk. <ExternalArrow />
+              I’d love to hear about it. <ExternalArrow />
             </a>
           </div>
           <div className="flex gap-6">
@@ -47,13 +47,13 @@ export default function Footer() {
               className="inline-block h-1.5 w-1.5 rounded-full bg-amber"
               style={{ animation: "signalPulse 2.4s ease-in-out infinite" }}
             />
-            <p>Redesigned by an AI agent · supervised by a human</p>
+            <p>I built this site with a little help from AI.</p>
           </div>
           <Link
             href="/work"
             className="transition-colors hover:text-muted"
           >
-            Shipped, not vibed
+            See my work →
           </Link>
         </div>
       </div>

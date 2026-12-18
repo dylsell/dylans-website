@@ -21,7 +21,7 @@ import {
 
 const title = "Samsara Agent Studio";
 const description =
-  "Dylan Sellberg on launching Samsara’s agent platform, the voice and chat agents fleet teams built, and what changed for drivers and dispatchers.";
+  "How we launched Agent Studio at Samsara and what fleet teams built, from a call about a missing inspection to a monthly report that takes five minutes.";
 
 export const metadata: Metadata = {
   title,
@@ -65,12 +65,12 @@ const adoption = [
 const platform = [
   {
     title: "Agent Studio",
-    text: "Build a voice or chat agent from a template or in plain language. Give it your policies, set its permissions, and test it before it goes live.",
+    text: "Start with a template or describe the job in your own words. Add your policies, set permissions and try the voice or chat agent yourself.",
     href: product,
   },
   {
     title: "Samsara Assistant",
-    text: "Ask which drivers need coaching or which sites have the longest waits. Assistant looks up the answer in your fleet data.",
+    text: "Ask which sites have the longest waits or which drivers need coaching. Assistant looks up the answer in your fleet data.",
     href: launch,
   },
   {
@@ -89,22 +89,22 @@ const cases = [
   {
     name: "Grand Isle Shipyard",
     photo: "grand-isle",
-    metric: "99% less report time",
-    text: "An agent combines inspections, forms, and asset records into a monthly report. Each division gets its report in about five minutes.",
+    metric: "99% less time on reports",
+    text: "Each division gets a monthly report in about five minutes. The agent pulls together inspection data, forms and asset records.",
     href: launch,
   },
   {
     name: "S. Bertram Foods",
     photo: "bertram",
-    metric: "84% less review time",
-    text: "An agent checks remaining stops against driving hours and flags a potential violation three hours ahead. The team cut its weekly manual review time by 84%.",
+    metric: "84% less time reviewing maps",
+    text: "Can a driver finish the route in the hours they have left? An agent checks the remaining stops and flags a potential violation three hours ahead.",
     href: reviews,
   },
   {
     name: "StreamTech Industrial",
     photo: "streamtech",
-    metric: "500 fewer hours",
-    text: "Unassigned driving fell by 500 hours in two months. When a truck moves without a driver logged in, an agent calls to confirm who’s driving.",
+    metric: "500 fewer unassigned hours",
+    text: "The team cut unassigned driving by 500 hours in two months. When a truck moves and no one’s logged in, an agent calls to confirm who’s driving.",
     href: examples,
   },
 ];
@@ -200,9 +200,10 @@ export default function Samsara() {
                 <em className="text-amber">Agent Studio.</em>
               </h1>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
-                I lead product for Samsara&rsquo;s agent platform. With Agent Studio, the people who
-                run a fleet can build a voice or chat agent in plain language. We opened early
-                access in June and launched to all customers in October.
+                I lead product for Samsara’s agent platform. We built Agent Studio
+                so the person who knows when to call a driver can also build
+                the agent that makes the call. We opened early access in June
+                and made it available to all customers in October.
               </p>
               <div className="mt-7 flex flex-wrap gap-x-6 gap-y-4 font-mono text-[13px] sm:text-sm">
                 <a href={launch} {...external} className="text-amber hover:underline">
@@ -275,18 +276,19 @@ export default function Samsara() {
           <div>
             <p className={eyebrow}>01 — The agent platform</p>
             <h2 className="mt-5 mb-6 font-display text-5xl leading-[1.03] sm:text-6xl">
-              A truck leaves the yard. <em className="text-amber">When do you call?</em>
+              A truck starts moving. <em className="text-amber">When do you call?</em>
             </h2>
             <div className="space-y-5 leading-relaxed text-muted">
               <p>
-                The driver hasn&rsquo;t filed an inspection report. Call too early and you interrupt
-                someone moving a truck across the yard. Wait too long and they&rsquo;re miles down
-                the road.
+                The driver hasn’t filed an inspection report. Call right away
+                and you might interrupt someone moving a truck across the yard.
+                Wait too long and they’re miles down the road.
               </p>
               <p>
-                Our agent gives the driver time to file, then checks again. If the report is
-                missing, it calls through the cab. When the driver files, the incident closes. If it
-                stays open, a fleet manager takes over.
+                We check how long the truck’s been moving and whether it’s
+                left the yard. If the report is still missing when it’s time to call,
+                the agent reaches the driver in the cab. Once the driver files,
+                the incident closes. If it stays open, a fleet manager takes over.
               </p>
             </div>
             <a
