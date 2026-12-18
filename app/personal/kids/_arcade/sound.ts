@@ -25,7 +25,8 @@ function note(ctx: AudioContext, pitch: number, time: number, duration: number, 
 }
 
 export function useSound(id?: GameId) {
-  const [muted, setMuted] = useState(false);
+  // Undefined until the saved sound preference has been read.
+  const [muted, setMuted] = useState<boolean>();
   const [music, setMusic] = useState(true);
   const context = useRef<AudioContext | null>(null);
   const quiet = useRef(false);
@@ -56,9 +57,9 @@ export function useSound(id?: GameId) {
         quiet.current =
           typeof saved.muted === "boolean" ? saved.muted : !!id && savedProfile(id).muted === true;
         melody.current = saved.music !== false;
-        setMuted(quiet.current);
-        setMusic(melody.current);
       } catch {}
+      setMuted(quiet.current);
+      setMusic(melody.current);
       if (!quiet.current) prepareVoice(id, () => alive && !quiet.current);
     });
     return () => {
@@ -89,6 +90,11 @@ export function useSound(id?: GameId) {
       window.removeEventListener("keydown", prime, true);
     };
   }, [unlock]);
+  const prepareInstruction = useCallback((text: string) => {
+    if (quiet.current) return;
+    const player = (voice.current ??= new ArcadeVoice());
+    player.prepareInstruction(text);
+  }, []);
   const speak = useCallback(
     (message: string) => {
       if (quiet.current || !message || document.hidden) return;
@@ -154,5 +160,23 @@ export function useSound(id?: GameId) {
     if (!melody.current) stopMusic();
     else if (active) play();
   }
-  return { muted, music, speak, hush, play, stopMusic, stop, chime, toggle, toggleMusic };
+  return {
+    muted: muted ?? false,
+    prepareInstruction: muted === false ? prepareInstruction : undefined,
+    music,
+    speak,
+    hush,
+    play,
+    stopMusic,
+    stop,
+    chime,
+    toggle,
+    toggleMusic,
+  };
+}
+
+export function useInstruction({ prepareInstruction }: ReturnType<typeof useSound>, text: string) {
+  useEffect(() => {
+    prepareInstruction?.(text);
+  }, [prepareInstruction, text]);
 }

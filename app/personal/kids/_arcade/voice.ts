@@ -86,6 +86,13 @@ export class ArcadeVoice {
   private source?: AudioBufferSourceNode;
   private timer?: number;
   private local = false;
+  private instruction?: string;
+
+  // A quick tap can share the menu download without delaying in-game cues.
+  prepareInstruction(text: string) {
+    this.instruction = text;
+    if (!document.hidden) void load(text);
+  }
 
   hush() {
     this.revision++;
@@ -117,7 +124,8 @@ export class ArcadeVoice {
       localSpeech(text);
     };
     if (!context) return fallback();
-    this.timer = window.setTimeout(fallback, deadline(text, id));
+    const menuLine = text === this.instruction || (!id && warmups().includes(text));
+    this.timer = window.setTimeout(fallback, menuLine ? 3800 : deadline(text, id));
     try {
       const data = await load(text);
       if (!current()) return;
