@@ -30,7 +30,7 @@ const title = (score: number, par: number) =>
             ? "Par!"
             : "In the hole!";
 function Dog({ size = 52 }: { size?: number }) {
-  return <Image unoptimized alt="Nelly" src="/arcade/nelly.webp" width={size} height={size} />;
+  return <Image unoptimized alt="Nellie" src="/arcade/nellie.webp" width={size} height={size} />;
 }
 function MapIcon() {
   return (
@@ -375,8 +375,8 @@ export default function MiniGolf() {
               {soundButton}
             </div>
           </div>
-          <h1 className="bhLogo" aria-label="Nelly’s Baker Hill Mini Golf">
-            <span>Nelly’s</span>
+          <h1 className="bhLogo" aria-label="Nellie’s Baker Hill Mini Golf">
+            <span>Nellie’s</span>
             <b>Baker Hill</b>
             <em>Mini Golf</em>
           </h1>
@@ -387,7 +387,7 @@ export default function MiniGolf() {
               src="/arcade/fetch.webp"
               width={208}
               height={190}
-              alt="Nelly"
+              alt="Nellie"
             />
             <button className="bhGold bhPlay" onClick={() => (complete ? open("end") : start(next))}>
               <Icon name="play" size={31} />
@@ -462,7 +462,7 @@ export default function MiniGolf() {
               <button
                 className="bhDog"
                 disabled={busy}
-                aria-label="Nelly’s tip"
+                aria-label="Nellie’s tip"
                 onClick={() => {
                   setTip(!tip);
                   setNotice("");

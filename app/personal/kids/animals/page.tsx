@@ -43,7 +43,7 @@ const crops = [
   "2% 1% 1% 2%",
 ];
 function Face({ animal }: { animal: string }) {
-  if (animal === "Nelly") return <span className="face nelly" />;
+  if (animal === "Nellie") return <span className="face nellie" />;
   const i = names.indexOf(animal);
   return (
     <span
@@ -68,7 +68,7 @@ export default function Pairs() {
   const resolving = flips.length === 2;
   const bits = useGoals("animals", matches.length > 0, matches.length >= 3, matches.length >= 4);
   function deal(count: number) {
-    const set = ["Nelly", ...shuffled(names).slice(0, count - 1)];
+    const set = ["Nellie", ...shuffled(names).slice(0, count - 1)];
     setSize(count);
     setDeck(shuffled([...set, ...set]));
     setFlips([]);
@@ -76,7 +76,7 @@ export default function Pairs() {
     setTries(0);
     setPeek(false);
     round.begin();
-    sound.speak("Find Nelly and match the pairs!");
+    sound.speak("Find Nellie and match the pairs!");
   }
   function flip(index: number) {
     if (!playing || resolving || peek || flips.includes(index) || matches.includes(deck[index])) return;
@@ -91,8 +91,8 @@ export default function Pairs() {
       setMatches([...matches, animal]);
       sound.chime(5, 7, 8, 10);
       sound.speak(
-        animal === "Nelly"
-          ? "You found Nelly!"
+        animal === "Nellie"
+          ? "You found Nellie!"
           : "Two " +
               (animal === "Puppy" ? "puppies" : animal === "Fox" ? "foxes" : animal.toLowerCase() + "s") +
               "!",
@@ -113,8 +113,8 @@ export default function Pairs() {
     ? "Have a peek!"
     : resolving
       ? deck[flips[0]] === deck[flips[1]]
-        ? deck[flips[0]] === "Nelly"
-          ? "It’s Nelly!"
+        ? deck[flips[0]] === "Nellie"
+          ? "It’s Nellie!"
           : "Twins!"
         : "Try again!"
       : flips.length

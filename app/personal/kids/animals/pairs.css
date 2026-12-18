@@ -14,8 +14,8 @@
     background-image: url(/arcade/friends.webp);
     background-size: 400% 400%;
   }
-  & .face.nelly {
-    background: url(/arcade/nelly.webp) center/cover;
+  & .face.nellie {
+    background: url(/arcade/nellie.webp) center/cover;
     border-radius: 50%;
   }
   & .pairHead {

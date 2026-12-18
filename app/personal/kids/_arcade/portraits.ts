@@ -6,7 +6,7 @@ export function loadBuddies() {
     image.src = "/arcade/" + name + ".webp";
     return image;
   }
-  return { bradley: load("bradley"), nelly: load("nelly") };
+  return { bradley: load("bradley"), nellie: load("nellie") };
 }
 
 export type Buddies = ReturnType<typeof loadBuddies>;

@@ -43,7 +43,10 @@ test("instructional feedback covers every letter, shape, color and mission", () 
 test("accepts composed instructions, achievements and spoken score milestones", () => {
   const examples = [
     "I spy! Find the soccer ball!",
-    "Yes! Find Nelly!",
+    "Yes! Find Nellie!",
+    "N is for Nellie!",
+    "Nellie’s Mini Golf",
+    "Nellie is safe!",
     "That’s A. Find Z!",
     "That's a pink star. Look for blue.",
     "That's a green circle. Look for green heart.",

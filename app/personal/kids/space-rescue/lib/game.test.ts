@@ -68,7 +68,7 @@ for (const difficulty of ["cadet", "ace"] as const) {
     }
     attacks.push(game.boss!.attackCount);
     assert.equal(game.phase, "won");
-    assert.deepEqual(game.rescued, ["Nelly", "Logan", "Dylan", "Beth"]);
+    assert.deepEqual(game.rescued, ["Nellie", "Logan", "Dylan", "Beth"]);
     assert.deepEqual(bossPatterns, [0, 1, 2, 3]);
     assert.ok(attacks.every((count) => count >= 2), `Bosses should demonstrate their attack patterns: ${attacks}`);
     assert.equal(game.kills, difficulty === "cadet" ? 96 : 112);
@@ -166,7 +166,7 @@ test("losing and retrying rolls back this mission's rewards while keeping earlie
   assert.equal(game.kills, checkpoint.kills);
   assert.equal(game.shots, checkpoint.shots);
   assert.equal(game.weaponTier, 3);
-  assert.deepEqual(game.rescued, ["Nelly", "Logan"]);
+  assert.deepEqual(game.rescued, ["Nellie", "Logan"]);
   assert.equal(game.lives, 5);
   assert.equal(game.shield, 2);
   assert.equal(game.wave, 0);

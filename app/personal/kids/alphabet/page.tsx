@@ -45,7 +45,7 @@ function NameTiles({ count }: { count: number }) {
 }
 
 function Picture({ letter }: { letter: string }) {
-  const art: Record<string, string> = { B: "bradley", N: "nelly", P: "pizza" };
+  const art: Record<string, string> = { B: "bradley", N: "nellie", P: "pizza" };
   return art[letter] ? (
     <Image
       unoptimized

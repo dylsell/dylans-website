@@ -12,7 +12,7 @@ import type { Profile } from "./lib/profile";
 
 const weaponNames = ["Soccer Sparks", "Twin Kick", "Baseball Burst", "All-Star Blaster"];
 const rescueLines = [
-  "Woof! Nelly is safe and ready for the ride home.",
+  "Woof! Nellie is safe and ready for the ride home.",
   "Your little teammate is safe. Great flying, Bradley!",
   "Dad Dylan is cheering from the rescue ship. Home run!",
   "Mom Beth is safe. The whole family is together again!",
@@ -25,7 +25,7 @@ export default function SpaceRescue() {
   const [profile, setProfile] = useState<Profile>({ ...DEFAULT_PROFILE });
   const profileRef = useRef<Profile>({ ...DEFAULT_PROFILE });
   const [message, setMessage] = useState(
-    "Nelly and your family need a hero. Captain Bradley, ready for launch?",
+    "Nellie and your family need a hero. Captain Bradley, ready for launch?",
   );
   const [loaded, setLoaded] = useState(false);
   const [storageAvailable, setStorageAvailable] = useState(true);
@@ -139,7 +139,7 @@ export default function SpaceRescue() {
           victories: profileRef.current.victories + 1,
           bestScore: Math.max(profileRef.current.bestScore, g.score),
         });
-        setMessage("Nelly, Logan, Dad, and Mom—all safe. You're their hero, Bradley!");
+        setMessage("Nellie, Logan, Dad, and Mom—all safe. You're their hero, Bradley!");
       } else if (event.type === "lose") {
         saveProfile({ bestScore: Math.max(profileRef.current.bestScore, g.score) });
       }

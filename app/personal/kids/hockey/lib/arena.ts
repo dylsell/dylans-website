@@ -631,6 +631,6 @@ export function drawArena(ctx: Context, frame: ArenaFrame, buddies: Buddies): vo
   drawAim(ctx, frame);
   const hop = frame.reducedMotion || frame.celebration <= 0 ? 0 : 9 * Math.abs(Math.sin(frame.time * 12));
   badge(ctx, buddies.bradley, 298, 90, 33);
-  badge(ctx, buddies.nelly, 802, 90 - hop, 33);
+  badge(ctx, buddies.nellie, 802, 90 - hop, 33);
   ctx.restore();
 }

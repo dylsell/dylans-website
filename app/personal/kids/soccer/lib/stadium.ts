@@ -434,7 +434,7 @@ export function createStadiumRenderer() {
     const cheer = game.stage === "result" && game.lastResult === "save";
     const hop = !reducedMotion && cheer ? Math.abs(Math.sin(time * 12)) * 10 : 0;
     badge(ctx, buddies.bradley, 322, 132, 27);
-    badge(ctx, buddies.nelly, 638, 132 - hop, 27);
+    badge(ctx, buddies.nellie, 638, 132 - hop, 27);
     drawKicker(ctx, game, reducedMotion);
     drawCue(ctx, game, time, reducedMotion);
     const ball = getBallPosition(game);

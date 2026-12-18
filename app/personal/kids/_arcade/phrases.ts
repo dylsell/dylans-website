@@ -49,7 +49,7 @@ function buildPhrases() {
     "You found all the twins!",
     "Take a peek!",
     "Have a peek!",
-    "It’s Nelly!",
+    "It’s Nellie!",
     "Twins!",
     "Try again!",
     "Find the twins!",
@@ -61,7 +61,7 @@ function buildPhrases() {
     "the heart",
     "the soccer ball",
     "the green hat",
-    "Nelly",
+    "Nellie",
     "the basket",
     "Munch",
   ]) {

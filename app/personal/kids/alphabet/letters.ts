@@ -15,7 +15,7 @@ export const pictures: Record<string, [string, string]> = {
   K: ["Kite", "🪁"],
   L: ["Lion", "🦁"],
   M: ["Moon", "🌙"],
-  N: ["Nelly", ""],
+  N: ["Nellie", ""],
   O: ["Octopus", "🐙"],
   P: ["Pizza", "🍕"],
   Q: ["Queen", "👑"],
@@ -33,7 +33,6 @@ export const letters = Object.keys(pictures);
 export function phrase(letter: string) {
   if (letter === "X") return "Fox ends with X!";
   if (letter === "B") return "B is for Bradley!";
-  if (letter === "N") return "N is for Nelly!";
   return letter + " is for " + pictures[letter][0] + "!";
 }
 
