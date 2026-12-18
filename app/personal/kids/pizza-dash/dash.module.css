@@ -699,6 +699,10 @@
   .money {
     padding-left: 4px;
   }
+  /* Reserve the width of all three hearts, even at one-digit distances. */
+  .stats {
+    min-width: 76px;
+  }
   .hearts {
     position: absolute;
     top: 100%;
@@ -716,6 +720,19 @@
   }
   .pie {
     width: 46px;
+  }
+}
+@media (max-width: 359px) {
+  .hud {
+    left: 9px;
+    right: 9px;
+    gap: 6px;
+  }
+  .stats,
+  .money,
+  .meter {
+    font-size: 16px;
+    padding-right: 6px;
   }
 }
 @media (max-height: 530px) and (orientation: landscape) {
