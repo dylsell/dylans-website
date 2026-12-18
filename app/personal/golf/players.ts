@@ -21,7 +21,7 @@ function player(
 }
 
 export const players = {
-  dylan: player("Dylan", 60, {
+  dylan: player("Dylan", 70, {
     polo: 0xfff9e9,
     cap: 0x135247,
     pants: 0x253850,

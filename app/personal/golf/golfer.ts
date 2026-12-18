@@ -498,6 +498,30 @@ const trousers: Ring[] = [
   [2, 0.121, 0.093],
   [2.1, 0.074, 0.055],
 ];
+// Ankle socks, a tapered calf and a flat hem just above the knee.
+const shortsHem = 1.18;
+const shorts: Ring[] = [
+  [-0.02, 0.047, 0.041, 0, 0.7],
+  [0.06, 0.045, 0.04],
+  [0.09, 0.046, 0.041, 0, 0.9],
+  [0.099, 0.046, 0.041],
+  [0.1, 0.042, 0.036, 0, 0.82],
+  [0.18, 0.041, 0.036],
+  [0.37, 0.052, 0.044, -0.004],
+  [0.6, 0.071, 0.058, -0.011],
+  [0.72, 0.073, 0.061, -0.012],
+  [0.86, 0.063, 0.055, -0.003],
+  [0.96, 0.065, 0.056, 0.002],
+  [1.02, 0.068, 0.059, 0.005],
+  [1.1, 0.07, 0.061, 0, 0.9],
+  [shortsHem, 0.075, 0.067, 0, 0.6],
+  [shortsHem, 0.096, 0.086, 0, 0.68],
+  [shortsHem + 0.009, 0.097, 0.086],
+  [shortsHem + 0.04, 0.096, 0.085],
+  [shortsHem + 0.045, 0.095, 0.084, 0, 0.84],
+  [shortsHem + 0.06, 0.096, 0.085],
+  ...trousers.filter(([t]) => t >= 1.46),
+];
 const arm: Ring[] = [
   [-0.05, 0.026, 0.027],
   [0.045, 0.029, 0.032],
@@ -529,7 +553,7 @@ function drape(
   middle: Point,
   end: Point,
   guide: Point,
-  isArm: boolean,
+  profile: Ring[],
   lead = false,
 ) {
   const lower = middle.clone().sub(start).normalize(),
@@ -539,12 +563,17 @@ function drape(
   const axis = v(),
     side = v(),
     front = v();
-  (isArm ? arm : trousers).forEach(([t, depth, width, shift = 0, shade = 1], i) => {
+  const isArm = profile === arm;
+  profile.forEach(([t, depth, width, shift = 0, shade = 1], i) => {
     const center = t <= 1 ? between(start, middle, t) : between(middle, end, t - 1);
     axis.lerpVectors(lower, upper, clamp((t - 0.75) * 2)).normalize();
     front.crossVectors(axis, across).normalize();
     side.crossVectors(front, axis);
     center.addScaledVector(front, shift);
+    if (profile === shorts && t <= shortsHem) {
+      s.ring(i, center, front, side, depth, width, tint(t < 0.1 ? ivory : kit.skin, shade));
+      return;
+    }
     let color = kit.pants;
     if (isArm) {
       color = t < 1.38 ? kit.skin : t >= 1.424 && t <= 1.439 ? kit.accent : kit.polo;
@@ -647,12 +676,13 @@ export function createGolfer(id: PlayerId = "dylan") {
   }
   patch.setAttribute("color", fade);
   const shirt = clothSurface(polo.length, 28);
+  const leg = id === "romie" ? shorts : trousers;
   const limbs = [-1, 1].map((sign) => ({
     sign,
     shoe: shoe(kit).build(root, cloth),
     shadow: new THREE.Mesh(patch, shadowMaterial),
     arm: clothSurface(arm.length, 16),
-    leg: clothSurface(trousers.length, 20),
+    leg: clothSurface(leg.length, 20),
   }));
 
   root.add(...limbs.map((limb) => limb.shadow));
@@ -811,7 +841,7 @@ export function createGolfer(id: PlayerId = "dylan") {
         ? v(1, 0, s * 0.17)
         : v(1, 0, lead ? -0.18 + (putt ? 0 : Math.max(0, hips) * 0.025) : -0.35 - heel * 2);
       const knee = joint(ankle, socket, kneeBias, 0.495, standing ? 0.92 : 0.986, 0.024 + heel * 0.104);
-      drape(kit, limb.leg, ankle, knee, socket, pelvis.front, false);
+      drape(kit, limb.leg, ankle, knee, socket, pelvis.front, leg);
 
       const shoulderJoint = shoulder.clone().addScaledVector(torso.side, (standing ? 0.19 : 0.201) * s);
       if (standing) shoulderJoint.addScaledVector(torso.up, -0.057);
@@ -836,7 +866,7 @@ export function createGolfer(id: PlayerId = "dylan") {
         standing ? 0.605 : mix(0.623, 0.674, trailing),
         mix(0.016, 0.053, trailing),
       );
-      drape(kit, limb.arm, wrist, elbow, shoulderJoint, torso.front, true, lead);
+      drape(kit, limb.arm, wrist, elbow, shoulderJoint, torso.front, arm, lead);
     }
   }
   pose(0, 1, false, "Driver", 0);
