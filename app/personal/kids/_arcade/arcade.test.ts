@@ -6,7 +6,7 @@ import * as hockey from "../hockey/lib/game";
 import * as soccer from "../soccer/lib/game";
 import { makeBalloons } from "../shapes/balloons";
 import { games, gameIds, hasPicnicPiece, starCount, maxStars, picnicPieces, type Stars } from "./catalog";
-import { makeCourse } from "../golf/course";
+import { holes } from "../golf/course";
 import { letters, phrase, spellName } from "../alphabet/letters";
 
 test("counting five stars powers the magnet, and the jump window ends in the air", () => {
@@ -124,20 +124,15 @@ test("Bradley can pop his name from left to right with exactly one correct bubbl
   });
 });
 
-test("both golf courses offer each number once and keep the flags clear of one another", () => {
-  for (const mode of ["match", "count"] as const) {
-    const course = makeCourse(mode);
-    const order = course.map((h) => h.target);
-    if (mode === "match") assert.deepEqual(order, [1, 2, 3, 4, 5]);
-    assert.deepEqual(order.toSorted(), [1, 2, 3, 4, 5]);
-    course.forEach(({ flags, target }, i) => {
-      assert.equal(flags.length, i < 2 ? 2 : 3);
-      assert.equal(flags.filter((f) => f.number === target).length, 1);
-      assert.equal(new Set(flags.map((f) => f.number)).size, flags.length);
-      for (const [j, flag] of flags.entries()) {
-        assert.ok(flag.x >= 15 && flag.x <= 85);
-        if (j > 0) assert.ok(flag.x - flags[j - 1].x > 29);
-      }
-    });
-  }
+test("the Baker Hill card has two par-36 nines and 7,171 gold tee yards", () => {
+  assert.equal(holes.length, 18);
+  for (const start of [0, 9])
+    assert.equal(
+      holes.slice(start, start + 9).reduce((n, h) => n + h.par, 0),
+      36,
+    );
+  assert.equal(
+    holes.reduce((n, h) => n + h.yards, 0),
+    7171,
+  );
 });

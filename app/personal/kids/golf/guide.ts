@@ -1,0 +1,32 @@
+// Gold tees from the club's 2024 scorecard. Names and caddie hints are for this miniature.
+export const holes = [
+  [4, 432, "The opener", "Follow the bend to the right. The big bunker guards the right side of the cup."],
+  [
+    5,
+    555,
+    "Down the hill",
+    "Turn left at the bend. The downhill stretch gives the ball a little extra roll.",
+  ],
+  [3, 219, "Redan", "The sand sits in front on the left. Try rolling in from the right."],
+  [5, 546, "The climb", "Give it a big push uphill. Lots of little bunkers guard this green!"],
+  [3, 195, "The beach", "A wide stretch of sand protects this shallow green. Sand slows the ball down."],
+  [4, 434, "Double marsh", "Two marshes to cross! Aim along each wooden bridge."],
+  [4, 332, "Hidden valley", "The ball picks up speed on the way down and slows on the climb back up."],
+  [4, 369, "Sahara", "Stay clear of the sand on the left. The green tilts down toward it."],
+  [4, 415, "Three steps", "Turn left and climb three gentle steps to finish the front nine."],
+  [4, 472, "Far corner", "Start downhill. The green angles away to the right."],
+  [5, 588, "Long and winding", "The longest hole at Baker Hill! Follow the bends between the bunkers."],
+  [4, 429, "Humpback", "Roll down from the ridge, then over a bump and up to the green."],
+  [4, 493, "Ridge run", "Aim for the right side of the green. The slope helps the ball roll left."],
+  [3, 194, "Marsh crossing", "Cross the wetland on the bridge. Go gently on the rolling green."],
+  [5, 504, "Pond bend", "Keep to the right of the pond. Turn left for the flag."],
+  [4, 377, "The shortcut", "A bank off the far rail can take the corner. Watch the pond on your left!"],
+  [3, 198, "Wildflowers", "Roll past the flowers. The green runs from the front right to the back left."],
+  [4, 419, "Home stretch", "Thread the gap between the two bunkers, then climb to the last flag."],
+].map(([par, yards, name, tip], i) => ({
+  number: i + 1,
+  par: Number(par),
+  yards: Number(yards),
+  name: String(name),
+  tip: String(tip),
+}));

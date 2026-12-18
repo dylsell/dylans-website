@@ -10,8 +10,8 @@ export const games = {
     title: "Nelly’s Mini Golf",
     color: "#00af70",
     type: "Sports",
-    hint: "Help Nelly! Tap the flag that matches her number.",
-    goals: ["Sink a putt", "Finish 3 holes", "Finish all 5 holes"],
+    hint: "Pull back to aim. Let go to putt!",
+    goals: ["Sink a putt", "Play 3 holes", "Finish the front nine"],
   },
   "space-rescue": {
     title: "Space Rescue",

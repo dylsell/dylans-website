@@ -17,7 +17,12 @@ const firstCues: Record<GameId | "hub", string[]> = {
   "space-rescue": ["Rescue Nelly! Slide left and right.", "1", "2", "Three! Rainbow boost!"],
   hockey: ["Tap the gold star to shoot!", "One!", "Try the gold star!", "Two!", "Three! Hat trick!"],
   soccer: ["left", "right", "middle", "High left", "High right"],
-  golf: ["Your turn, Bradley! Tap flag one!", "1! In the hole!", "Tap flag 2!", "How many paws?"],
+  golf: [
+    "Pull back to aim. Let go to putt!",
+    "Nice putt, Bradley!",
+    "Hole in one!",
+    "A little softer this time.",
+  ],
   alphabet: ["Let’s spell Bradley! Find B!", "B is for Bradley!", "Find the letter R!", "R is for Rabbit!"],
   counting: ["Can I have 1 cookie?", "1! Yum!", "Can I have 2 cookies?", "1", "2! Yum!"],
   shapes: ["Pop the circle!", "Pop the heart!", "Pop the star!", "Pop the triangle!", "Pop the square!"],

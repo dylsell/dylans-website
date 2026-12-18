@@ -1,3 +1,4 @@
+import { holes } from "../golf/guide";
 import { games, gameIds } from "./catalog";
 import { warmups } from "./warmups";
 import { explorePhrase, letters, phrase, soundClue } from "../alphabet/letters";
@@ -25,9 +26,12 @@ function buildPhrases() {
     "So close!",
     "You won the cup, Bradley!",
     "Great practice, Bradley!",
-    "Count Nelly’s paw prints. Tap that number!",
-    "Count Nelly’s paw prints. Tap the flag with that number!",
-    "Five holes! High paw, Bradley!",
+    "Great round, Bradley! High paw!",
+    "Over the bridge!",
+    "Sand slows the ball down.",
+    ...holes.map((hole) => hole.tip),
+    "Splash! Try from the same spot.",
+    "Pull back anywhere. Let go to putt!",
     "Pop the letters in your name, Bradley!",
     "Tap all the letters to uncover a secret photo.",
     "Listen to a word and find its letter.",
@@ -79,14 +83,6 @@ function buildPhrases() {
   for (const side of ["left", "middle", "right"]) {
     for (const height of ["", "High ", "Low "]) {
       for (const prompt of ["", "Catch it! ", "Super gloves! "]) cues.add(prompt + height + side);
-    }
-  }
-  for (let n = 1; n <= 5; n++) {
-    cues.add(`Tap flag ${n}!`);
-    cues.add(`Look for ${n}!`);
-    for (let m = 1; m <= 5; m++) if (m !== n) cues.add(`That’s ${m}. Try ${n}!`);
-    for (const cheer of ["In the hole!", "Nice putt!", "Woof woof!", "Great shot!", "You did it!"]) {
-      cues.add(`${n}! ${cheer}`);
     }
   }
   for (let n = 1; n <= 6; n++) {
