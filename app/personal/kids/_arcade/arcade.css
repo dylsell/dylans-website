@@ -290,14 +290,6 @@ body:has(.arcade)::after {
     gap: 14px;
     margin-top: 20px;
   }
-  @media (min-width: 1060px) {
-    & .book:not(.picnic) {
-      max-width: min(96vw, 1160px);
-    }
-    & .stamps {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
   & .stamps a {
     display: flex;
     align-items: center;
@@ -825,26 +817,33 @@ body:has(.arcade)::after {
       height: 1.42em;
     }
   }
-  @media (max-width: 599px) and (orientation: portrait),
-    (max-width: 800px) and (orientation: landscape) and (min-height: 541px) {
-    & .shelf.allGames .cover:first-child {
-      grid-column: 1/-1;
+  /* Two featured games and two rows of four on wide screens. */
+  & .shelf.allGames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 801px), (min-width: 640px) and (orientation: landscape) {
+    & .shelf.allGames {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    & .shelf.allGames .cover:first-child .coverArt {
-      aspect-ratio: 2.15;
+    & .allGames .cover:nth-child(-n + 2) {
+      grid-column: span 2;
     }
-    & .shelf.allGames .cover:first-child .caption {
-      padding: 7px 4% 10px;
-      font-size: clamp(21px, 5.8cqw, 26px);
+    & .allGames .cover:nth-child(-n + 2) .coverArt {
+      aspect-ratio: 2.04;
     }
-    & .shelf.allGames .cover:first-child .caption span {
-      width: 34px;
-      height: 34px;
-      padding: 0;
+    & .allGames .cover:nth-child(-n + 2) .caption span {
+      width: 40px;
+      height: 40px;
     }
-    & .shelf.allGames .cover:first-child .caption svg {
-      width: 19px;
-      height: 19px;
+    & .allGames .cover:nth-child(-n + 2) .caption svg {
+      width: 22px;
+      height: 22px;
+    }
+    & .allGames .cover:nth-child(n + 3) .coverArt {
+      aspect-ratio: 1.6;
+    }
+    & .allGames .cover:nth-child(n + 3) .caption {
+      font-size: 8.5cqw;
     }
   }
 }

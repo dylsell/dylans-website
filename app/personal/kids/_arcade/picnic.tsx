@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { games, home, picnicPieces as pieces, type Stars } from "./catalog";
+import { games, hasPicnicPiece, home, picnicPieces as pieces, type Stars } from "./catalog";
 import { Burst, Icon, type Sound } from "./ui";
 import { shuffled } from "./shuffle";
 import "./picnic.css";
@@ -66,10 +66,10 @@ export function Picnic({ stars, sound }: { stars: Stars; sound: Sound }) {
   const [index, setIndex] = useState(0);
   const [hint, setHint] = useState(false);
   const [started, setStarted] = useState(false);
-  const n = pieces.filter((id) => stars[id]).length;
+  const n = pieces.filter((id) => hasPicnicPiece(stars, id)).length;
   const complete = n === pieces.length;
   const target = hunt[index];
-  const prompt = "Win a star in each game to see the whole picture!";
+  const prompt = "Pick a picture and win a star to reveal that piece!";
   function start() {
     const order = shuffled(spots).slice(0, 5);
     setHunt(order);
@@ -135,7 +135,7 @@ export function Picnic({ stars, sound }: { stars: Stars; sound: Sound }) {
               />
               {!complete &&
                 pieces.map((id) =>
-                  stars[id] ? (
+                  hasPicnicPiece(stars, id) ? (
                     <span key={id} />
                   ) : (
                     <Link
@@ -180,7 +180,7 @@ export function Picnic({ stars, sound }: { stars: Stars; sound: Sound }) {
             {!complete ? (
               <button className="picnicClue" onClick={() => sound.speak(prompt)}>
                 <Icon name="sound" />
-                One star per game!{" "}
+                One star per piece!{" "}
                 <b>
                   {n}/{pieces.length}
                 </b>

@@ -131,7 +131,6 @@ export default function KidsHub() {
             const cards = Array.from(shelf.querySelectorAll("a"));
             const columns = getComputedStyle(shelf).gridTemplateColumns.split(" ").length;
             const index = cards.indexOf(event.target as HTMLAnchorElement);
-            const featured = columns === 2 && filter === "All";
             const shift = (
               { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -columns, ArrowDown: columns } as Record<
                 string,
@@ -140,12 +139,12 @@ export default function KidsHub() {
             )[event.key];
             if (shift) {
               event.preventDefault();
-              const next =
-                featured && event.key === "ArrowDown" && index === 0
-                  ? 1
-                  : featured && event.key === "ArrowUp" && index === 1
-                    ? 0
-                    : index + shift;
+              let next = index + shift;
+              // The two featured covers each sit above a pair of games.
+              if (columns === 4 && filter === "All") {
+                if (event.key === "ArrowDown" && index < 2) next = 2 + index * 2;
+                if (event.key === "ArrowUp" && index >= 2 && index < 6) next = Math.floor((index - 2) / 2);
+              }
               cards[next]?.focus();
             }
           }}
