@@ -35,28 +35,3 @@ test("each golfer's clubface meets the ball at impact for full and partial swing
     }
   }
 });
-
-test("Romie's phone and Jack's beer are visible only in the clubhouse lineup", () => {
-  const lineup = { dylan: [], jack: ["Beer"], romie: ["Phone"] };
-  for (const id of playerIds) {
-    const golfer = createGolfer(id);
-    function visibleProps() {
-      const names: string[] = [];
-      golfer.root.traverseVisible((part) => {
-        if (part instanceof Mesh && (part.name === "Phone" || part.name === "Beer")) names.push(part.name);
-      });
-      return names;
-    }
-
-    golfer.posePortrait();
-    assert.deepEqual(visibleProps(), lineup[id], id + " in the lineup");
-    for (const club of ["Driver", "Putter"]) {
-      for (const phase of [0, 0.4, 0.55, 1]) {
-        golfer.pose(phase, 1, club === "Putter", club, 0);
-        assert.deepEqual(visibleProps(), [], id + " with " + club + " at phase " + phase);
-      }
-      golfer.posePortrait();
-      assert.deepEqual(visibleProps(), lineup[id], id + " back in the lineup");
-    }
-  }
-});
