@@ -26,11 +26,11 @@ export const metadata: Metadata = {
     template: "%s — Dylan Sellberg",
   },
   description:
-    "Dylan Sellberg leads product for Samsara’s agent platform. Explore Agent Studio, customer stories, and his earlier launches at HubSpot.",
+    "I lead product for Samsara’s agent platform. Here’s what we’ve built at Samsara and what I worked on at HubSpot, from Custom Objects to Breeze.",
   openGraph: {
     title: "Dylan Sellberg — I teach software to do the work",
     description:
-      "From ChatSpot and Breeze at HubSpot to Agent Studio at Samsara. Product launches, customer stories, and patents.",
+      "A few things I’ve helped build, from ChatSpot and Breeze at HubSpot to Agent Studio at Samsara.",
     url: "https://dylansellberg.com",
     siteName: "Dylan Sellberg",
     type: "website",

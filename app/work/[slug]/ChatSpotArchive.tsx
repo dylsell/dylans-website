@@ -113,9 +113,9 @@ export default function ChatSpotArchive() {
         The ChatSpot video diary
       </h2>
       <p className="mb-7 max-w-prose leading-relaxed text-muted">
-        I started the weekly series on April 24. Here are all {updates.length}{" "}
-        of my posts, including the INBOUND recap and our fall update with
-        HubSpot Academy.
+        On April 24, I said I’d post a ChatSpot update every Monday.
+        I held up my end of the bargain for a while. (You’ll notice a
+        few Wednesdays.) Here are all {updates.length} posts and demos.
       </p>
       {updates.map(([date, title, slug, video]) => {
         const expanded = open === slug;

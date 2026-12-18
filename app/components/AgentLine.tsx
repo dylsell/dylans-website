@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 
 const lines = [
-  "shipped: Agent Studio @ Samsara",
-  "previously: taught a CRM to talk — chatspot, breeze, 3 keynotes",
-  "weekends: arcade games for a kid with strong opinions",
-  "status: building things since age 11 — no plans to stop",
+  "Which drivers missed an inspection?",
+  "Find software companies in Massachusetts.",
+  "Put the follow-ups at the top of my call notes.",
+  "Where do our drivers spend the most time waiting?",
 ];
 
 const TYPE_MS = 34;

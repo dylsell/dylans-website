@@ -9,7 +9,7 @@ import { interview, launches, type Launch } from "./launches";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Dylan Sellberg’s work at Samsara and HubSpot. Explore Agent Studio, Custom Objects, ChatSpot, Breeze, launch films, patents and talks.",
+    "Four products I helped launch at HubSpot, the demos we gave at INBOUND and what I’m working on at Samsara.",
 };
 
 const otherWork = [
@@ -17,19 +17,19 @@ const otherWork = [
     href: "/work/samsara",
     title: "Samsara Agent Studio",
     description:
-      "The agent platform I lead at Samsara. Watch the launch demo and see what fleet teams built for driver safety, dispatch, and compliance.",
+      "What happens when the person who knows the delivery route can build an agent? Here’s what our customers tried.",
   },
   {
     href: "/work/product-launch-talks",
     title: "Launch talks & demos",
     description:
-      "The Agent Studio walkthrough with David Gal and three INBOUND talks, from ChatSpot in Boston to Breeze Studio in San Francisco.",
+      "Watch David Gal and me walk through Agent Studio, or go back to my three INBOUND talks.",
   },
   {
     href: "/work/patents",
     title: "Patents",
     description:
-      "The people and inventions behind entity resolution, custom objects and an AI concierge.",
+      "Two patents, one application and the people I worked with on each.",
   },
   {
     href: "https://www.samsara.com/blog/introducing-samsara-coach",
@@ -42,19 +42,19 @@ const otherWork = [
 const earlyWork = [
   {
     title: "Implementation & Messenger",
-    text: "I joined HubSpot in 2016, helping customers set up their accounts. My first product job was building our early Facebook Messenger integration and bots. Years before ChatSpot, I was already trying to figure out what people wanted to do in a chat window.",
+    text: "I went from helping customers set up HubSpot to building our Facebook Messenger integration. At the time, getting someone to start a conversation with your business was a big part of the problem. I wrote up a few ways to do it.",
     label: "My guide to Messenger",
     href: "https://blog.hubspot.com/marketing/quick-ways-to-get-more-facebook-messages",
   },
   {
     title: "CRM & data quality",
-    text: "I worked on imports, properties, CRM setup and field-level permissions. One problem kept showing up in all that data. A sales rep might find six copies of the same company. We built a tool that used machine learning to flag likely duplicates and let people decide what to merge.",
+    text: "Which of these six records for the same company do I update? We used machine learning to find likely duplicates and let you decide what to merge. I also worked on imports, properties, setup and field-level permissions.",
     label: "Ari Plaut’s guide to duplicate management",
     href: "https://blog.hubspot.com/customers/the-ultimate-guide-to-your-new-deduplication-tool-hubspot",
   },
   {
     title: "Calling & collaboration",
-    text: "After the CRM team, I worked on HubSpot’s calling products. A lot of the work crossed team boundaries. Ethan Kopit and I wrote about the questions we learned to ask early, especially when a project mattered much more to one team than another.",
+    text: "After CRM, I joined the Calling team. One question that comes up anytime you build across teams is what to do when your top priority is way down someone else’s list. Ethan Kopit and I wrote about a few things that helped.",
     label: "Our essay on building across teams",
     href: "https://product.hubspot.com/blog/building-products-across-multiple-teams",
   },
@@ -138,9 +138,10 @@ export default function Work() {
             From CRM to <em className="text-amber">Breeze.</em>
           </h1>
           <p className="max-w-2xl text-lg leading-relaxed text-muted">
-            My first job at HubSpot was helping customers get their data into
-            the CRM. By my last INBOUND, I was showing them how to put an agent
-            to work with it. Here are four launches we built along the way.
+            I spent my first year at HubSpot helping customers get data into
+            the CRM. At my last INBOUND, I showed how an agent could take notes
+            on a sales call and put them on the right record. A few things
+            happened in between.
           </p>
         </header>
 
@@ -172,7 +173,7 @@ export default function Work() {
             ))}
           </div>
           <p className="mt-10 text-sm leading-relaxed text-muted">
-            I talked through those early projects and my return to HubSpot with{" "}
+            I got to revisit those projects (and why I came back to HubSpot) with{" "}
             <a
               href={interview}
               className="text-paper underline decoration-amber/60 underline-offset-4 hover:text-amber"

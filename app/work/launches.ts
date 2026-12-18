@@ -9,7 +9,7 @@ export const launches = [
     intro:
       "A house can have ten interested buyers. A buyer can tour ten houses. Where do you put the house in a CRM built around people and companies?",
     summary:
-      "How we gave a real estate listing, a subscription or a shipment its own place in HubSpot, from import to reporting.",
+      "If you sell houses, where do you put the house in HubSpot? We wanted a listing to be as easy to work with as a contact.",
   },
   {
     slug: "chatspot",
@@ -19,9 +19,9 @@ export const launches = [
     caption: "How ChatSpot turned a sentence into a company search",
     talk: "hT4NvY1vbK0",
     intro:
-      "Dharmesh Shah built an alpha you could talk to. I came back to HubSpot to help a small team figure out which conversations were worth having twice.",
+      "I’d been following ChatSpot since the day Dharmesh Shah launched it. A few weeks later I was back at HubSpot working on it.",
     summary:
-      "From Dharmesh Shah’s alpha to a working CRM assistant, told through 19 posts and the demos I recorded along the way.",
+      "I recorded weekly demos as we built ChatSpot. Looking back at all 19, you can see where customers changed our plans.",
   },
   {
     slug: "breeze",
@@ -31,9 +31,9 @@ export const launches = [
     caption: "The request we kept hearing from ChatSpot users",
     talk: "QP0SHDV_7Ts",
     intro:
-      "Customers liked talking to ChatSpot. They also kept asking why they had to leave HubSpot to do it. That question changed where we built AI and how we brought it to market.",
+      "We kept hearing a pretty fair question. If I’m already looking at a deal in HubSpot, why do I have to leave HubSpot to ask ChatSpot about it?",
     summary:
-      "How teams across HubSpot brought an assistant, four agents, data enrichment and 80+ AI features together under one name.",
+      "We had more than 80 AI features across HubSpot. How would a customer know where to start?",
   },
   {
     slug: "breeze-agents",
@@ -43,9 +43,9 @@ export const launches = [
     caption: "Configuring Call Recap Agent and checking its work in the CRM",
     talk: "qHXMlj6fdrI",
     intro:
-      "Every sales team has an opinion about what belongs in a call recap. Breeze Studio gave them a place to teach an agent their version, then see what it put on the record.",
+      "I wanted the follow-ups at the top of my call notes. Your team might want something else. How easy could we make it for each of us to change what the agent does?",
     summary:
-      "Building Breeze Studio and Marketplace so teams could choose an agent, give it instructions and check its work.",
+      "I gave Call Recap Agent one extra instruction in Breeze Studio. Then I opened the CRM to check its work.",
   },
 ] as const;
 
