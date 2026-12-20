@@ -54,7 +54,7 @@ export default async function PersonalLanding({
             Family <em className="text-amber">games.</em>
           </h1>
           <p className="mb-12 text-muted">
-            Bradley’s got pizza, hockey and mini golf. I added a full round at Baker Hill for the rest of us.
+            Play a round at Baker Hill, visit the arcade or take off with Nellie.
           </p>
 
           <div className="grid grid-cols-1 gap-4">
@@ -92,6 +92,23 @@ export default async function PersonalLanding({
                 →
               </p>
             </Link>
+            <a
+              href="/personal/nellie-air-rescue"
+              className="group block border border-line p-8 transition-colors hover:border-amber/40 hover:bg-ink-2"
+            >
+              <p className="mb-6 font-mono text-[11px] tracking-[0.2em] text-faint">
+                03
+              </p>
+              <h2 className="font-display text-2xl text-paper transition-colors group-hover:text-amber">
+                Nellie Air Rescue
+              </h2>
+              <p className="mt-2 text-sm text-muted">
+                Fly with Bradley and Logan to rescue a teddy, a duckling and a sea turtle.
+              </p>
+              <p className="mt-6 font-mono text-sm text-faint transition-all group-hover:translate-x-1 group-hover:text-amber">
+                →
+              </p>
+            </a>
           </div>
         </div>
       </main>
