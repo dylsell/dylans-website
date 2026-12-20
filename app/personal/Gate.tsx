@@ -29,6 +29,11 @@ export default function Gate({ redirectTo }: { redirectTo: string }) {
         setSubmitting(false);
         return;
       }
+      // The rescue game serves a standalone HTML document, outside the React layout.
+      if (redirectTo === "/personal/nellie-air-rescue") {
+        window.location.replace("/personal/nellie-air-rescue");
+        return;
+      }
       router.replace(redirectTo);
       router.refresh();
     } catch {
