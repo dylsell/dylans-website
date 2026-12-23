@@ -14,6 +14,12 @@ export const metadata: Metadata = {
 
 const otherWork = [
   {
+    href: "/work/resolution-pal",
+    title: "Resolution Pal",
+    description:
+      "I rebuild the same app every year to see how far AI coding tools have come. Here’s the original launch video and what changed.",
+  },
+  {
     href: "/work/samsara",
     title: "Samsara Agent Studio",
     description:

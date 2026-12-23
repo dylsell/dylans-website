@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./scorecard/fonts.css";
 
 /* ── Instrument design system ────────────────────────────────────────
    Warm ink, paper text, amber signal. Editorial serif over mono detail. */
@@ -134,3 +135,22 @@ html {
   60% { transform: translateX(-6px) rotate(-3deg); }
   80% { transform: translateX(6px) rotate(3deg); }
 }
+
+
+/* The public stories share the home page’s palette. Keep the family games independent. */
+body:has(.scorecard, [data-portfolio]) {
+  --color-ink: #faf8ef;
+  --color-ink-2: #f1f0e4;
+  --color-ink-3: #e7ecdf;
+  --color-paper: #182b22;
+  --color-muted: #4c6054;
+  --color-faint: #596957;
+  --color-amber: #005239;
+  --color-amber-bright: #85371d;
+  --color-line: #cbd3c1;
+  --font-geist: ScoreSans, Arial, sans-serif;
+  --font-instrument: ScoreNews, Georgia, serif;
+}
+body:has([data-portfolio]) .font-display {letter-spacing: -.035em;}
+body:has([data-portfolio]) nav[data-portfolio] {border-top: 4px solid #005239;}
+body:has(.scorecard, [data-portfolio]).grain::after {opacity:0.032;}
