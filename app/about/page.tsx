@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 const chapters = [
   {
     marker: "Getting started",
-    title: "I’ve been building software since I was 11.",
+    title: "My first business was baseball tickets.",
     body: [
-      "I’d love to tell you I finished every project I started. I didn’t. But I had a lot of fun figuring out how things worked, and I still do.",
+      "When I was 11, I met a season ticket holder at a Harley-Davidson dealership. He had Yankees and Mets tickets. I knew how to sell them on eBay. We did a lot of business together.",
     ],
   },
   {
@@ -55,8 +55,10 @@ const chapters = [
     title: "What I build at home.",
     body: [
       "I build games for my son, who’s pretty quick to let me know when one needs work. I also built a dashboard to check the markets before breakfast and put this site together with the help of an AI agent.",
-      "So, a few of those projects do get finished.",
+      "I also rebuild Resolution Pal, an app I made on parental leave, to see what a year of progress in AI coding tools feels like.",
     ],
+    href: "/work/resolution-pal",
+    link: "See how Resolution Pal changed",
   },
 ];
 

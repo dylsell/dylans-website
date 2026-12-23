@@ -20,18 +20,18 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dylansellberg.com"),
+  metadataBase: new URL("https://www.dylansellberg.com"),
   title: {
-    default: "Dylan Sellberg — I teach software to do the work",
+    default: "Dylan Sellberg — Product, notes & side projects",
     template: "%s — Dylan Sellberg",
   },
   description:
     "I lead product for Samsara’s agent platform. Here’s what we’ve built at Samsara and what I worked on at HubSpot, from Custom Objects to Breeze.",
   openGraph: {
-    title: "Dylan Sellberg — I teach software to do the work",
+    title: "Dylan Sellberg — Product, notes & side projects",
     description:
       "A few things I’ve helped build, from ChatSpot and Breeze at HubSpot to Agent Studio at Samsara.",
-    url: "https://dylansellberg.com",
+    url: "https://www.dylansellberg.com",
     siteName: "Dylan Sellberg",
     type: "website",
   },

@@ -244,7 +244,7 @@ export default function Samsara() {
                   <span className="block font-display text-[clamp(1.25rem,6vw,1.875rem)] leading-tight text-white">
                     Watch the launch demo
                   </span>
-                  <span className="text-[11px] text-paper sm:text-sm">
+                  <span className="text-[11px] text-white sm:text-sm">
                     Dylan Sellberg &amp; David Gal · YouTube <ExternalArrow />
                   </span>
                 </span>

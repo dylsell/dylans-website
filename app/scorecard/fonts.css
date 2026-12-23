@@ -1,0 +1,42 @@
+@font-face {
+  font-family: ScoreNews;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/scorecard/fonts/newsreader.woff2") format("woff2");
+}
+@font-face {
+  font-family: ScoreNews;
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/scorecard/fonts/newsreader-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: ScorePen;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/scorecard/fonts/caveat.woff2") format("woff2");
+}
+@font-face {
+  font-family: ScoreSans;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/scorecard/fonts/dm-sans-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: ScoreSans;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/scorecard/fonts/dm-sans-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: ScoreSans;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/scorecard/fonts/dm-sans-700.woff2") format("woff2");
+}
