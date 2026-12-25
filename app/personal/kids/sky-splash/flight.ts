@@ -25,6 +25,18 @@ const words: Record<string, Command> = {
   stop: "Pause",
 };
 
+export const grammar = JSON.stringify([
+  ...Object.keys(words),
+  "go faster",
+  "go slower",
+  "go up",
+  "go down",
+  "spray water",
+  "slow down",
+  "speed up",
+  "[unk]",
+]);
+
 export function commands(text: string) {
   const tokens = text.toLowerCase().match(/[a-z]+/g) ?? [];
   return tokens.flatMap((word, i) => {

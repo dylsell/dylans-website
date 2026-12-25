@@ -160,3 +160,21 @@
     }
   }
 }
+.splashFlight .micPanel {
+  pointer-events: auto;
+  padding: 0.25em 0.7em;
+  font-size: 14px;
+  & select {
+    max-width: min(44vw, 210px);
+    color: white;
+    cursor: pointer;
+  }
+  & option {
+    color: #082c66;
+    background: white;
+  }
+  & meter {
+    width: 76px;
+    height: 20px;
+  }
+}
