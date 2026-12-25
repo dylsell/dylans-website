@@ -1,3 +1,4 @@
+import { flatCourse } from "./flat";
 import { DashAudio } from "./audio";
 import { Run, zoneLength, zones, kits, type Direction, type Event } from "./run";
 import { earnStars, readStars } from "../_arcade/catalog";
@@ -56,6 +57,7 @@ const directions: Record<string, Direction> = {
 
 export function controller(
   canvas: HTMLCanvasElement,
+  backup: HTMLCanvasElement,
   refresh: (s: typeof initial) => void,
   speak: (line: string) => void,
   quiet: () => void,
@@ -333,14 +335,28 @@ export function controller(
     if (document.hidden) pause();
   }
   function resize() {
-    if (screen === "running" || screen === "countdown") pause();
-    if (screen !== "title") renderer?.draw(game, profile.kit);
+    // Mobile browser bars can change the viewport on the very first tap.
+    // Running frames already resize the course. Redraw static screens without pausing.
+    pointer = null;
+    if (screen === "paused" || screen === "countdown" || screen === "finished")
+      renderer?.draw(game, profile.kit);
+  }
+  let usingBackup = false;
+  function switchCourse() {
+    if (disposed || usingBackup) return;
+    usingBackup = true;
+    renderer?.dispose();
+    renderer = flatCourse(backup);
+    if (renderer) renderer.draw(game, profile.kit);
+    else {
+      pause();
+      screen = "failed";
+    }
+    paint();
   }
   function contextLost(e: globalThis.Event) {
     e.preventDefault();
-    pause();
-    screen = "failed";
-    paint();
+    switchCourse();
   }
   const events = new AbortController();
   const options = { signal: events.signal };
@@ -351,25 +367,20 @@ export function controller(
   surface.addEventListener("pointercancel", cancel, options);
   window.addEventListener("lostpointercapture", cancel, options);
   canvas.addEventListener("webglcontextlost", contextLost, options);
+  // Mobile browsers can blur a visible window as Play or Resume transfers focus.
+  // Only suspend the run when the page actually leaves the foreground.
   document.addEventListener("visibilitychange", visibility, options);
   window.addEventListener("pagehide", pause, options);
   window.addEventListener("keydown", keyDown, options);
-  window.addEventListener("blur", pause, options);
   window.addEventListener("resize", resize, options);
   import("./render")
     .then(({ createRenderer }) => {
-      if (disposed) return;
+      if (disposed || usingBackup) return;
       renderer = createRenderer(canvas);
       renderer.draw(game, profile.kit);
       paint();
     })
-    .catch((e) => {
-      if (!disposed) {
-        console.error("Pizza Dash could not start", e);
-        screen = "failed";
-        paint();
-      }
-    });
+    .catch(switchCourse);
   return {
     start,
     pause,
