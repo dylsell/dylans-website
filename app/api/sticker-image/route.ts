@@ -62,28 +62,52 @@ export async function POST(request: Request) {
     "No shading, gray, textures, lettering, labels, mockups, captions, signatures or sticker sheets.",
     "Use friendly fictional characters, fully clothed, no violence, frightening or adult subjects.",
   ].join("\n");
+  const signal = AbortSignal.timeout(100000);
+  const provider = direct ? "openai" : "gateway";
+  const params = {
+    method: "POST", cache: "no-store", redirect: "error", signal,
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+  } as const;
+  // Only try a compatible model on an explicit model-unavailable error.
+  // Never retry a completed job, refusal, network error or timeout.
   try {
-    const response = await fetch(endpoint, {
-      method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(100000),
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: direct ? "gpt-image-2.6-flare" : "openai/gpt-image-2.6-flare",
-        prompt, n: 1, size: "1024x1024", quality: "low", output_format: "png",
-      }),
-    });
-    if (!response.ok) {
-      const reason = String((await response.json().catch(() => null))?.error?.code ?? "");
-      if (/moderation|safety|content_policy/.test(reason)) return fail(422, "safety");
-      if (/billing|quota|credit/.test(reason) || response.status === 402) return fail(503, "credits");
-      if (response.status === 429) return fail(429, "busy");
-      return fail(502, [400,401,403,404].includes(response.status) ? "model" : "provider");
+    const models = ["gpt-image-2.6-flare", "gpt-image-2.5-flare"];
+    for (const model of models) {
+      const response = await fetch(endpoint, {
+        ...params,
+        body: JSON.stringify({ model: direct ? model : "openai/" + model,
+          prompt, n: 1, size: "1024x1024", quality: "low" }),
+      });
+      if (!response.ok) {
+        const error = (await response.json().catch(() => null))?.error;
+        const reason = [error?.code, error?.type, error?.message].join(" ");
+        const status = response.status;
+        const failure = (code: string) => Response.json({ code }, { status: 502, headers: {
+          ...headers, "X-Sticker-Service": provider, "X-Sticker-Status": String(status),
+        } });
+        if (/moderation|safety|content[_ ]policy|blocked|refus/i.test(reason)) return fail(422, "safety");
+        if (/billing|insufficient_quota|credit|balance/i.test(reason) || status === 402) return fail(503, "credits");
+        if (status === 429) return fail(429, "busy");
+        if (status === 401) return failure("credentials");
+        if (status === 403 && /verif(y|ied|ication)/i.test(reason)) return failure("verification");
+        if ([400,403,404].includes(status) && /model_not_found|model.{0,90}(unavailable|not found|not available|does not exist|no access|not supported)|no such model|no endpoints found/i.test(reason)) {
+          if (model !== models.at(-1)) continue;
+          return failure("model");
+        }
+        if (status === 400 && /quality|size|parameter|argument/i.test(reason)) return failure("parameters");
+        if (status === 403) return failure("permission");
+        return failure([400,404].includes(status) ? "model" : "provider");
+      }
+      const b64 = (await response.json())?.data?.[0]?.b64_json;
+      if (typeof b64 !== "string" || !b64.length || b64.length > 16000000) return fail(502, "image");
+      const png = await sharp(Buffer.from(b64, "base64"), { limitInputPixels: 4194304 })
+        .resize(768, 768, { fit: "contain", background: "white" })
+        .flatten({ background: "white" }).grayscale().png().toBuffer();
+      return new Response(new Uint8Array(png), { headers: {
+        ...headers, "Content-Type": "image/png", "X-Sticker-Model": model,
+      } });
     }
-    const b64 = (await response.json())?.data?.[0]?.b64_json;
-    if (typeof b64 !== "string" || !b64.length || b64.length > 16000000) return fail(502, "image");
-    const png = await sharp(Buffer.from(b64, "base64"), { limitInputPixels: 4194304 })
-      .resize(768, 768, { fit: "contain", background: "white" })
-      .flatten({ background: "white" }).grayscale().png().toBuffer();
-    return new Response(new Uint8Array(png), { headers: { ...headers, "Content-Type": "image/png" } });
+    return fail(502, "model");
   } catch {
     return fail(502, "provider");
   }
