@@ -4,6 +4,7 @@ import { games, type GameId } from "./catalog";
 // Keep this independent from the server's full list of possible answers.
 const firstCues: Record<GameId | "hub", string[]> = {
   hub: ["Hi Bradley! Which game should we play today?", "Woof, woof! It’s Nellie! Let’s go play mini golf!"],
+  "sky-splash": [games["sky-splash"].hint],
   wildlight: [
     "Choose your first friend, Bradley!",
     games.wildlight.hint,
