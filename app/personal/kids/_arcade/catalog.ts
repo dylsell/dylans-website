@@ -1,4 +1,11 @@
 export const games = {
+  wildlight: {
+    title: "Wildlight",
+    color: "#009d8b",
+    type: "Adventure",
+    hint: "Tap a creature to meet it. Weaken it, then catch it with a star!",
+    goals: ["Catch a creature", "Find 10 different creatures", "Visit all 5 islands"],
+  },
   "pizza-dash": {
     title: "Pizza Dash",
     color: "#f54329",
@@ -153,7 +160,9 @@ export const picnicPieces = [
   "soccer",
 ] as const satisfies readonly GameId[];
 
-// Both snack games reveal the same piece. Their arcade stars stay separate.
+// New adventures can unlock an existing piece without changing saved stars.
 export function hasPicnicPiece(stars: Stars, id: (typeof picnicPieces)[number]) {
-  return Boolean(stars[id] || (id === "counting" && stars["pizza-dash"]));
+  return Boolean(
+    stars[id] || (id === "counting" && stars["pizza-dash"]) || (id === "forest-run" && stars.wildlight),
+  );
 }
