@@ -367,10 +367,11 @@ export function controller(
   surface.addEventListener("pointercancel", cancel, options);
   window.addEventListener("lostpointercapture", cancel, options);
   canvas.addEventListener("webglcontextlost", contextLost, options);
+  // Mobile browsers can blur a visible window as Play or Resume transfers focus.
+  // Only suspend the run when the page actually leaves the foreground.
   document.addEventListener("visibilitychange", visibility, options);
   window.addEventListener("pagehide", pause, options);
   window.addEventListener("keydown", keyDown, options);
-  window.addEventListener("blur", pause, options);
   window.addEventListener("resize", resize, options);
   import("./render")
     .then(({ createRenderer }) => {
