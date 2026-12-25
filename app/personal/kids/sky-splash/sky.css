@@ -1,0 +1,162 @@
+.splashFlight {
+  position: relative;
+  height: 100dvh;
+  min-height: 340px;
+  text-align: center;
+  isolation: isolate;
+  font-size: clamp(14px, 2.5vmin, 22px);
+  & canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  & header,
+  & footer div,
+  & nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2vmin;
+  }
+  & header {
+    padding: 1.6vmin;
+    justify-content: space-between;
+  }
+  & button,
+  & a,
+  & header span,
+  & footer span,
+  & p,
+  & footer b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    border-radius: 2em;
+    background: #082c66ed;
+    padding: 0.42em 0.85em;
+    color: white;
+    box-shadow: 0 3px #001e4c33;
+  }
+  & button:hover,
+  & a:hover {
+    filter: brightness(1.14);
+  }
+  & button:active {
+    transform: translateY(3px);
+  }
+  & header span {
+    color: #ffdf46;
+    margin-right: auto;
+  }
+  & button[aria-pressed="true"] {
+    background: #007147;
+  }
+  & section {
+    position: absolute;
+    top: 9%;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 0.65vmin;
+  }
+  & h1 {
+    font: clamp(32px, 7vmin, 86px)/1 var(--title);
+    text-shadow:
+      0 0.07em #073571,
+      0 0.1em 0.18em #004d9f;
+    letter-spacing: 0.01em;
+  }
+  & .launch {
+    background: #ffda32;
+    color: #412206;
+    box-shadow: 0 4px #cd6308;
+    font: 1.24em var(--title);
+    padding: 0.26em 1em;
+    margin-bottom: 5px;
+  }
+  & p {
+    font-size: max(13px, 0.76em);
+    max-width: 94%;
+  }
+  & footer {
+    position: absolute;
+    bottom: 2%;
+    width: 100%;
+  }
+  & footer div {
+    margin-bottom: 1vmin;
+  }
+  & footer span,
+  & footer b {
+    font-size: 0.88em;
+  }
+  & footer b {
+    color: #ffeb76;
+  }
+  & nav button {
+    display: grid;
+    gap: 0;
+    background: linear-gradient(#fff, #c1eaff);
+    border: 2px solid white;
+    color: #103877;
+    box-shadow: 0 5px #2782c0;
+    width: min(17.8vw, 15vh);
+    padding: 0.2em 0;
+    border-radius: 1em;
+  }
+  & strong {
+    font: bold 1.55em/1 system-ui;
+  }
+  & nav button:nth-child(3) {
+    background: #ffdd44;
+    box-shadow: 0 5px #ed8022;
+  }
+  @media (max-height: 600px) {
+    & section {
+      top: 2%;
+      pointer-events: none;
+    }
+    & section button {
+      pointer-events: auto;
+    }
+    & header span {
+      position: absolute;
+      top: 15%;
+      left: 1%;
+    }
+    & h1 {
+      font-size: 6vh;
+    }
+    & p {
+      font-size: 11px;
+      padding: 0.18em 0.6em;
+    }
+    & nav button {
+      width: 15vw;
+      padding: 0;
+      display: flex;
+      gap: 0.35em;
+      height: 10vh;
+    }
+    & footer span,
+    & footer b {
+      padding: 0.2em 0.7em;
+    }
+    & footer {
+      bottom: 2%;
+    }
+  }
+  @media (max-width: 500px) {
+    & header {
+      font-size: 13px;
+    }
+    & header button,
+    & header a,
+    & header span {
+      padding: 0.65em;
+    }
+  }
+}

@@ -100,11 +100,12 @@ test("the arcade has three goals per game and an example for every letter", () =
   assert.equal(starCount(0b101), 2);
 });
 
-test("Wildlight leads the adventures and shares the forest piece without moving old pieces", () => {
-  assert.equal(gameIds[0], "wildlight");
+test("Sky Splash leads the adventures and new games preserve picnic pieces", () => {
+  assert.equal(gameIds[0], "sky-splash");
   assert.equal(games.wildlight.type, "Adventure");
-  assert.equal(maxStars, 33);
+  assert.equal(maxStars, 36);
   const pieces = (stars: Stars) => picnicPieces.filter((id) => hasPicnicPiece(stars, id));
+  assert.deepEqual(pieces({ "sky-splash": 1 }), ["space-rescue"]);
   assert.deepEqual(pieces({ wildlight: 1 }), ["forest-run"]);
   assert.deepEqual(pieces({ wildlight: 7, "forest-run": 3 }), ["forest-run"]);
   const previous = Object.fromEntries(gameIds.filter((id) => id !== "wildlight").map((id) => [id, 7]));

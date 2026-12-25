@@ -1,4 +1,11 @@
 export const games = {
+  "sky-splash": {
+    title: "Sky Splash",
+    color: "#006fda",
+    type: "Adventure",
+    hint: "Say up or down to aim your jet. Say spray to put out the fire!",
+    goals: ["Put out a fire", "Save 3 islands", "Save all 5 islands"],
+  },
   wildlight: {
     title: "Wildlight",
     color: "#009d8b",
@@ -163,6 +170,6 @@ export const picnicPieces = [
 // New adventures can unlock an existing piece without changing saved stars.
 export function hasPicnicPiece(stars: Stars, id: (typeof picnicPieces)[number]) {
   return Boolean(
-    stars[id] || (id === "counting" && stars["pizza-dash"]) || (id === "forest-run" && stars.wildlight),
+    stars[id] || (id === "space-rescue" && stars["sky-splash"]) || (id === "counting" && stars["pizza-dash"]) || (id === "forest-run" && stars.wildlight),
   );
 }
