@@ -817,32 +817,45 @@ body:has(.arcade)::after {
       height: 1.42em;
     }
   }
-  /* Two featured games and two rows of four on wide screens. */
+  /* One wide feature above pairs of games on phones. */
   & .shelf.allGames {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  @media (min-width: 801px), (min-width: 640px) and (orientation: landscape) {
-    & .shelf.allGames {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    & .allGames .cover:nth-child(-n + 2) {
+  & .allGames .cover:nth-child(-n + 3) .caption span {
+    width: min(15cqw, 40px);
+    height: min(15cqw, 40px);
+  }
+  & .allGames .cover:nth-child(-n + 3) .caption svg {
+    width: min(8cqw, 22px);
+    height: min(8cqw, 22px);
+  }
+  @media (max-width: 639px), (max-width: 800px) and (orientation: portrait) {
+    & .allGames .cover:first-child {
       grid-column: span 2;
     }
-    & .allGames .cover:nth-child(-n + 2) .coverArt {
+    & .allGames .cover:first-child .coverArt {
       aspect-ratio: 2.04;
     }
-    & .allGames .cover:nth-child(-n + 2) .caption span {
-      width: 40px;
-      height: 40px;
+    & .allGames .cover:first-child .caption {
+      font-size: min(7cqw, 28px);
+      padding-block: 8px 12px;
     }
-    & .allGames .cover:nth-child(-n + 2) .caption svg {
-      width: 22px;
-      height: 22px;
+  }
+  /* Three featured games above two rows of four on wide screens. */
+  @media (min-width: 801px), (min-width: 640px) and (orientation: landscape) {
+    & .shelf.allGames {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
     }
-    & .allGames .cover:nth-child(n + 3) .coverArt {
+    & .allGames .cover:nth-child(-n + 3) {
+      grid-column: span 4;
+    }
+    & .allGames .cover:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+    & .allGames .coverArt {
       aspect-ratio: 1.6;
     }
-    & .allGames .cover:nth-child(n + 3) .caption {
+    & .allGames .cover:nth-child(n + 4) .caption {
       font-size: 8.5cqw;
     }
   }

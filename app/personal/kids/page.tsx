@@ -10,6 +10,21 @@ import { useSound } from "./_arcade/sound";
 
 const tabs = ["All", "Adventure", "Sports", "Learning"] as const;
 
+// The featured row has fewer, wider covers. Use the rendered rows so arrow
+// keys keep working when the shelf is filtered or changes orientation.
+function verticalNeighbor(cards: HTMLAnchorElement[], current: HTMLAnchorElement, up: boolean) {
+  const inDirection = up ? cards.slice().reverse() : cards;
+  const row = inDirection.find((card) =>
+    up ? card.offsetTop < current.offsetTop : card.offsetTop > current.offsetTop,
+  );
+  if (!row) return;
+  const center = (card: HTMLAnchorElement) => card.offsetLeft + card.offsetWidth / 2;
+  const distance = (card: HTMLAnchorElement) => Math.abs(center(card) - center(current));
+  return cards
+    .filter((card) => card.offsetTop === row.offsetTop)
+    .sort((a, b) => distance(a) - distance(b))[0];
+}
+
 export default function KidsHub() {
   const [filter, setFilter] = useState<(typeof tabs)[number]>("All");
   const [stars, setStars] = useState<Stars>({});
@@ -127,26 +142,14 @@ export default function KidsHub() {
         <div
           className={"shelf" + (filter === "All" ? " allGames" : "")}
           onKeyDown={(event) => {
-            const shelf = event.currentTarget;
-            const cards = Array.from(shelf.querySelectorAll("a"));
-            const columns = getComputedStyle(shelf).gridTemplateColumns.split(" ").length;
-            const index = cards.indexOf(event.target as HTMLAnchorElement);
-            const shift = (
-              { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -columns, ArrowDown: columns } as Record<
-                string,
-                number
-              >
-            )[event.key];
-            if (shift) {
-              event.preventDefault();
-              let next = index + shift;
-              // The two featured covers each sit above a pair of games.
-              if (columns === 4 && filter === "All") {
-                if (event.key === "ArrowDown" && index < 2) next = 2 + index * 2;
-                if (event.key === "ArrowUp" && index >= 2 && index < 6) next = Math.floor((index - 2) / 2);
-              }
-              cards[next]?.focus();
-            }
+            const current = event.target;
+            if (!(current instanceof HTMLAnchorElement) || !event.key.startsWith("Arrow")) return;
+            event.preventDefault();
+            const cards = Array.from(event.currentTarget.querySelectorAll("a"));
+            const index = cards.indexOf(current);
+            if (event.key === "ArrowLeft") cards[index - 1]?.focus();
+            else if (event.key === "ArrowRight") cards[index + 1]?.focus();
+            else verticalNeighbor(cards, current, event.key === "ArrowUp")?.focus();
           }}
         >
           {gameIds

@@ -1,0 +1,1346 @@
+@font-face {
+  font-family: "Jersey 10";
+  src: url(/arcade/wildlight/jersey10.ttf) format("truetype");
+  font-display: swap;
+}
+
+.game {
+  --night: #102044;
+  --cream: #fff8df;
+  --edge: clamp(13px, 2.4vmin, 32px);
+  --unit: clamp(44px, 6.3vmin, 58px);
+  --pixel: "Jersey 10", Lilita, sans-serif;
+  --bevel: inset 0 3px #ffffff4a, inset 0 -4px #13215341, 0 4px var(--night), 0 7px #00153b30;
+  background: #158af0;
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: manipulation;
+  font: 400 clamp(24px, 3.6vmin, 40px)/1 var(--pixel);
+  -webkit-tap-highlight-color: transparent;
+}
+.game[data-screen="title"] {
+  background: #128fee url(/arcade/wildlight/title.webp) center/100% 100% no-repeat;
+}
+.game button,
+.game a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font: inherit;
+  gap: 0.35em;
+  transition:
+    transform 0.14s,
+    filter 0.14s;
+  touch-action: manipulation;
+}
+.game button:not(:disabled):active,
+.game a:active {
+  transform: translateY(3px);
+}
+.game button:disabled {
+  opacity: 0.72;
+  filter: grayscale(0.52);
+}
+.game small {
+  display: block;
+  font:
+    600 clamp(13px, 1.9vmin, 18px)/1.15 Fredoka,
+    sans-serif;
+}
+.game :is(.toolbar button, .toolbar a, .dock button, .location button, .run) {
+  background: linear-gradient(#234275, #162951);
+  border: 3px solid #0b1b3c;
+  border-radius: 11px;
+  box-shadow:
+    inset 0 0 0 2px #799cbe,
+    inset 0 -6px #0b1837,
+    0 3px #0b1b3c,
+    0 6px 0 #0b1b3c42;
+  color: white;
+  text-shadow: 0 2px #112045;
+  padding: 0 0.6em;
+  height: var(--unit);
+  min-width: var(--unit);
+}
+.toolbar {
+  position: absolute;
+  pointer-events: none;
+  inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto
+    max(var(--edge), env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  z-index: 110;
+}
+.toolbar > * {
+  pointer-events: auto;
+}
+.toolbar > div {
+  display: flex;
+  gap: clamp(7px, 1.1vmin, 16px);
+  margin-left: auto;
+}
+.game .toolbar button {
+  width: var(--unit);
+  padding: 0;
+}
+.game .toolbar a {
+  font-size: clamp(24px, 3.3vmin, 32px);
+  gap: 0.25em;
+}
+.game .toolbar .question {
+  font-size: 1.25em;
+}
+.toolbar :global(.voiceLabel) {
+  z-index: 1;
+}
+.game .yellow,
+.game .moves .yellow {
+  border-radius: 0.3em;
+  border: max(3px, 0.09em) solid var(--night);
+  background: linear-gradient(#ffe97c 0%, #ffdc3e 52%, #ffca22 52%);
+  color: var(--night);
+  box-shadow:
+    inset 0 0.09em #fff9ce,
+    inset 0 -0.12em #ec8b17,
+    inset 0.08em 0 #ffed90,
+    inset -0.08em 0 #ea9b13,
+    0 0.1em var(--night),
+    0 0.16em #05153655;
+  padding: 0.22em 0.85em 0.34em;
+  text-shadow: 0 0.04em #fff6b3;
+}
+.start {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: max(8%, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+.start .yellow {
+  font-size: clamp(36px, min(4.5vw, 6.9vh), 74px);
+  text-transform: uppercase;
+  padding-inline: 0.78em;
+  gap: 0.26em;
+}
+.start svg {
+  height: 0.68em;
+  width: 0.68em;
+}
+.start > div,
+.stay {
+  font-size: clamp(20px, 3.5vmin, 32px);
+  text-shadow: 0 2px 0 var(--night);
+  background: #112249ec;
+  border-radius: 0.4em;
+  padding: 0.08em 0.52em 0.18em;
+  width: fit-content;
+  margin: 0.58em auto 0;
+}
+.logo {
+  position: absolute;
+  top: 6.3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(60%, 105dvh, 1140px);
+  text-align: center;
+  font: inherit;
+  container-type: inline-size;
+}
+.logo span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  font-size: 7.4cqw;
+  letter-spacing: 0.09em;
+  line-height: 0.85;
+  text-transform: uppercase;
+  color: #fff9de;
+  text-shadow:
+    0 0.075em #1b3770,
+    0 0.11em 0 #162047;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.1em #102451;
+}
+.logo span svg {
+  width: 0.57em;
+  height: 0.57em;
+  color: #ffea47;
+  filter: drop-shadow(0 3px #142848);
+}
+.logo > svg {
+  margin-top: 0.5cqw;
+  width: 100%;
+}
+.logo i {
+  position: absolute;
+  background: white;
+  width: 5%;
+  aspect-ratio: 1 / 1.25;
+  clip-path: polygon(
+    46% 0,
+    54% 0,
+    61% 34%,
+    69% 42%,
+    100% 48%,
+    100% 53%,
+    69% 59%,
+    61% 66%,
+    54% 100%,
+    46% 100%,
+    39% 66%,
+    31% 59%,
+    0 53%,
+    0 48%,
+    31% 42%,
+    39% 34%
+  );
+  left: 12%;
+  top: 27%;
+  animation: shine 3s infinite ease-in-out;
+}
+.logo i:nth-of-type(2) {
+  left: 81%;
+  top: 63%;
+  animation-delay: -1.3s;
+}
+.logo i:nth-of-type(3) {
+  left: 67%;
+  top: 13%;
+  width: 3.5%;
+  animation-delay: -0.6s;
+}
+.sparkles {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+}
+.sparkles i {
+  position: absolute;
+  filter: drop-shadow(0 0 3px #ffe945);
+  animation: drift 5s ease-in-out infinite;
+}
+.sparkles i:nth-child(odd) {
+  color: #ffef70;
+}
+.sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.type {
+  color: #fff;
+  font:
+    600 clamp(14px, 2.2vmin, 21px)/1 Fredoka,
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22em 0.52em;
+  gap: 0.22em;
+  border-radius: 12px;
+}
+.choose,
+.reward {
+  position: absolute;
+  inset: 0;
+  background: #5dc7e8 url(/arcade/wildlight/stage-0.webp) center/cover;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6vh;
+}
+.choose h1,
+.reward h1 {
+  font: 400 clamp(34px, min(7vw, 10vh), 104px)/0.92 var(--pixel);
+  color: #fff9dd;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.095em var(--night);
+  text-shadow:
+    0 0.07em var(--night),
+    0 0.1em #11254d80;
+}
+.choose > div {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  width: min(97%, 144dvh, 1400px);
+}
+.choose button {
+  flex-direction: column;
+  width: 31%;
+  gap: 2vh;
+}
+.choose button > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  color: var(--night);
+  font-size: clamp(27px, min(4.4vw, 7vh), 60px);
+  border: 4px solid var(--night);
+  background: var(--cream);
+  box-shadow: var(--bevel);
+  border-radius: 14px;
+  padding: 0.07em 0.5em 0.18em;
+  width: 92%;
+}
+.hop {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  animation: hop 2.1s ease-in-out infinite;
+}
+.choose .hop {
+  width: 86%;
+  filter: drop-shadow(0 9px 0 #11250e52);
+}
+.reward::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0f224544, #2476850a, #0f22455e);
+}
+.reward > div:last-child {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(2vh, 18px);
+}
+.reward .sprite {
+  width: min(43dvh, 67vw);
+  height: auto;
+  filter: drop-shadow(0 8px 1px #0a29154d);
+  animation: appear 0.4s both;
+}
+.reward p {
+  background: var(--night);
+  padding: 0.16em 0.55em 0.24em;
+  border-radius: 10px;
+  max-width: 95vw;
+}
+.reward .yellow {
+  font-size: 1.45em;
+}
+.game .stay {
+  padding: 0.14em 0.6em;
+  margin: 0;
+}
+.field {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  background-image: var(--land);
+  background-size: 100% 100%;
+  background-position: center;
+  touch-action: none;
+}
+.game .roamer,
+.walker {
+  position: absolute;
+  width: clamp(72px, 14vmin, 175px);
+  aspect-ratio: 1;
+  translate: -50% -92%;
+}
+.game .roamer {
+  padding: 0;
+  animation: appear 0.35s ease-out;
+}
+.roamer::before,
+.walker::before,
+.ally::before,
+.wild::before {
+  content: "";
+  position: absolute;
+  bottom: -3%;
+  width: 74%;
+  left: 13%;
+  height: 17%;
+  border-radius: 50%;
+  background: #0d2e3680;
+  box-shadow: 0 2px 6px #11274738;
+}
+.roamer:nth-child(even) .sprite {
+  transform: scaleX(-1);
+}
+.walker {
+  pointer-events: none;
+  width: clamp(58px, 11vmin, 145px);
+  aspect-ratio: 4/5;
+}
+.walker > svg {
+  position: relative;
+}
+.follower {
+  position: absolute;
+  width: 70%;
+  bottom: -8%;
+  right: 82%;
+  filter: drop-shadow(0 4px 0 #0d2e3644);
+  transform: scaleX(-1);
+}
+.follower[data-left="true"] {
+  left: 82%;
+  right: auto;
+  transform: none;
+}
+.crown,
+.check {
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  font-size: clamp(26px, 4.2vmin, 56px);
+  filter: drop-shadow(0 2px #112044);
+  color: #ffdc23;
+  animation: hop 2s infinite;
+}
+.crown svg {
+  stroke: #583100;
+  stroke-width: 1;
+}
+.check {
+  background: #147951;
+  border-radius: 50%;
+  border: 2px solid white;
+  font:
+    700 17px/1.15 Fredoka,
+    sans-serif;
+  padding: 0 4px;
+  left: 82%;
+  top: -5%;
+  color: white;
+}
+.location {
+  position: absolute;
+  top: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+.game .location button {
+  padding: 0 1em;
+  position: relative;
+}
+.location button svg,
+.dock button:last-child svg {
+  color: #ffdb58;
+  width: 0.85em;
+}
+.location > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  font:
+    600 clamp(15px, 2.3vmin, 24px)/1 Fredoka,
+    sans-serif;
+  background: var(--cream);
+  color: var(--night);
+  border: 3px solid var(--night);
+  border-radius: 0 0 12px 12px;
+  padding: 0.47em 0.68em 0.35em;
+}
+.location > div svg {
+  color: #d87a00;
+}
+.dock {
+  position: absolute;
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: clamp(7px, 1.6vmin, 18px);
+  align-items: center;
+  white-space: nowrap;
+}
+.game .dock button {
+  height: calc(var(--unit) * 1.28);
+  padding: 0 0.7em;
+}
+.dock .partner .sprite {
+  width: calc(var(--unit) * 0.96);
+  height: calc(var(--unit) * 0.96);
+}
+.partner span {
+  text-align: left;
+}
+.partner small {
+  color: #ffdf4c;
+}
+
+.encounter {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.game .run {
+  position: absolute;
+  top: var(--edge);
+  left: var(--edge);
+  z-index: 111;
+  padding: 0 0.75em;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  background-position: center;
+  background-size: 100% 100%;
+}
+.theirs,
+.ours {
+  position: absolute;
+  width: clamp(250px, 28vw, 450px);
+  z-index: 2;
+}
+.theirs {
+  left: 12%;
+  top: 18%;
+}
+.ours {
+  right: 11%;
+  bottom: 5%;
+}
+.meter,
+.commands,
+.panel {
+  color: var(--night);
+  background: var(--cream);
+  border: 4px solid var(--night);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px #dfc694,
+    0 5px var(--night),
+    0 9px #0f184735;
+}
+.meter {
+  padding: 0.35em 0.6em 0.5em;
+  font-size: clamp(24px, 3.4vmin, 44px);
+}
+.meter > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.meter strong {
+  font-weight: 400;
+  font-size: 1.35em;
+}
+.meter .type {
+  font-size: clamp(12px, 1.9vmin, 19px);
+}
+.meter > div:last-child {
+  font-size: 0.85em;
+}
+.track {
+  height: clamp(12px, 2.4vmin, 23px);
+  border: 3px solid var(--night);
+  border-radius: 12px;
+  background: #4a4f61;
+  margin: 0.1em 0 0.2em;
+  overflow: hidden;
+}
+.track > div {
+  height: 100%;
+  transition: width 0.3s;
+  box-shadow: inset 0 3px #ffffff54;
+}
+.ally,
+.wild {
+  position: absolute;
+  width: min(31vw, 44dvh, 530px);
+  aspect-ratio: 1;
+  bottom: 4%;
+  left: 15%;
+}
+.wild {
+  width: min(25vw, 34dvh, 420px);
+  left: auto;
+  right: 14%;
+  bottom: 29%;
+}
+.wild .crown {
+  top: -11%;
+  z-index: 1;
+}
+.stage .sprite {
+  position: relative;
+  animation: hop 2.4s ease-in-out infinite;
+}
+.ally .sprite {
+  scale: -1 1;
+}
+.encounter[data-phase="hit"] .ally,
+.encounter[data-phase="reply"] .wild {
+  animation: lunge 0.4s both;
+}
+.encounter[data-phase="reply"] .wild {
+  --dash: -19%;
+  --rise: 8%;
+}
+.encounter[data-phase="reply"] .ally,
+.encounter[data-phase="hit"] .wild {
+  animation: ouch 0.52s both;
+}
+.encounter[data-phase="catch"] .wild {
+  animation: shrink 0.95s both;
+}
+.throw,
+.flash,
+.heal {
+  position: absolute;
+  z-index: 3;
+  left: 73%;
+  bottom: 41%;
+  color: #ffe43f;
+  filter: drop-shadow(0 0 10px #ffea90);
+  font-size: 14vmin;
+  animation: throw 0.95s both;
+}
+.throw svg {
+  stroke: #b55809;
+  stroke-width: 0.8;
+}
+.burst span {
+  position: absolute;
+  z-index: 2;
+  font-size: clamp(24px, 6vmin, 86px);
+  filter: drop-shadow(0 0 5px #fff);
+  animation: cast 0.4s ease-out both;
+}
+.burst svg {
+  stroke: #fff;
+  stroke-width: 0.85;
+}
+.burst span:nth-child(even) {
+  --arc: 55%;
+}
+.flash {
+  animation: flash 0.3s 0.23s both;
+  color: #fff;
+}
+.heal {
+  animation: flash 0.65s both;
+  color: #fb426d;
+  bottom: 22%;
+  left: 26%;
+}
+.commands {
+  position: relative;
+  margin: 0 auto var(--edge);
+  width: min(96vw, 1170px);
+  padding: 0.3em 0.65em 0.7em;
+  text-align: center;
+  z-index: 3;
+}
+.encounter {
+  background: var(--night);
+}
+.stage {
+  margin-bottom: -0.6em;
+}
+.moves {
+  display: flex;
+  gap: 0.4em;
+  margin-top: 0.28em;
+}
+.game .moves button {
+  flex: 1;
+  white-space: nowrap;
+  border: 3px solid var(--night);
+  border-radius: 10px;
+  box-shadow: var(--bevel);
+  min-height: clamp(58px, 9.5dvh, 102px);
+  padding: 0.04em 0.1em 0.15em;
+  background-color: #22549b;
+  color: white;
+  font-size: clamp(22px, min(3.25vw, 4.6vh), 44px);
+}
+.game .moves button:disabled {
+  opacity: 1;
+  background: #657181;
+  color: white;
+  filter: grayscale(0.7) brightness(0.84);
+  box-shadow: inset 0 -4px #1c2e4655;
+}
+.game .moves .strike {
+  background-color: #d34e27;
+}
+.game .moves .berry {
+  background-color: #13855c;
+}
+.game .moves .yellow:enabled {
+  animation: pulse 1.4s infinite;
+}
+.game .moves span {
+  text-align: left;
+}
+.moves small {
+  margin: 0;
+}
+.panel {
+  margin: auto;
+  width: min(92vw, 660px);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  color: var(--night);
+  padding: 0;
+  font: 400 clamp(26px, 4vmin, 38px)/1 var(--pixel);
+}
+.panel::backdrop {
+  background: #061b47a8;
+}
+.panel > div {
+  padding: 0.45em 0.64em 0.7em;
+}
+.panel header,
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel header {
+  font-size: 1.22em;
+}
+.panel header button,
+.pager button {
+  width: 44px;
+  height: 44px;
+  color: white;
+  border-radius: 10px;
+  background: var(--night);
+}
+.panel .yellow {
+  font-size: clamp(24px, 4.5vmin, 35px);
+  padding: 0.28em 0.75em;
+}
+.map {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+}
+.game .map button {
+  justify-content: flex-start;
+  gap: 0.5em;
+  border: 3px solid var(--night);
+  background: white;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--night);
+  text-align: left;
+}
+.map button span {
+  height: clamp(64px, 11dvh, 115px);
+  width: 30%;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+}
+.map button[aria-current="true"] {
+  background: #ffe383;
+}
+.map button svg {
+  margin: 0 0.4em 0 auto;
+  width: 0.76em;
+}
+.map button:disabled span {
+  filter: grayscale(1);
+}
+.game .map button:disabled {
+  opacity: 0.8;
+}
+.help {
+  font:
+    600 clamp(17px, 2.7vmin, 23px)/1.3 Fredoka,
+    sans-serif;
+}
+.help p {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0.9em auto;
+}
+.help p:last-of-type {
+  font-size: 0.88em;
+  justify-content: center;
+}
+.help p svg {
+  color: #14618a;
+  font-size: 1.5em;
+}
+.game .help button {
+  display: flex;
+  margin: auto;
+  font-family: var(--pixel);
+}
+.pager {
+  font-size: 0.92em;
+  margin: 0.4em 0;
+}
+.pager button:last-child svg {
+  transform: rotate(180deg);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.game .grid button {
+  aspect-ratio: 1;
+  position: relative;
+  min-width: 0;
+  background: #fff;
+  border: 2px solid #dfc992;
+  border-radius: 8px;
+}
+.game .grid button[aria-pressed="true"] {
+  background: #ffdf51;
+  border-color: #df8526;
+}
+.grid button[data-known="false"] {
+  background: #efe5c9;
+}
+.grid button[data-known="false"] img {
+  filter: brightness(0);
+  opacity: 0.23;
+}
+.grid small {
+  font: 400 clamp(14px, 2vmin, 20px)/1 var(--pixel);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0 0.17em;
+  background: var(--night);
+  color: #fff;
+  border-radius: 3px;
+}
+.grid img {
+  width: 90%;
+  height: auto;
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.details img {
+  width: min(40dvh, 60vw, 320px);
+  height: auto;
+}
+.details h3 {
+  font-size: 1.2em;
+}
+.details > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.details p {
+  font:
+    600 clamp(16px, 2.6vmin, 22px)/1.3 Fredoka,
+    sans-serif;
+}
+.details .link {
+  font-size: 0.86em;
+  margin-top: 0.25em;
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .game :is(a, button:enabled):hover {
+    filter: brightness(1.1);
+    transform: translateY(-3px);
+  }
+  .choose button:hover .sprite,
+  .roamer:hover .sprite {
+    scale: 1.1;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .game[data-screen="title"] {
+    background-image: url(/arcade/wildlight/tall.webp);
+  }
+  .logo {
+    width: 88%;
+    top: 15%;
+  }
+  .game[data-screen="title"] {
+    background-size: 100% max(100%, 143vw);
+    background-position: center 83%;
+  }
+  .game .start {
+    bottom: 5%;
+  }
+  .start .yellow {
+    padding-inline: 0.65em;
+  }
+  .field {
+    background-image: var(--portrait);
+  }
+  .choose > div {
+    width: 100%;
+  }
+  .choose button > div {
+    width: 100%;
+    padding: 0.14em 0.12em 0.24em;
+  }
+  .choose .hop {
+    width: 100%;
+  }
+  .stage {
+    background-size: cover;
+  }
+  .theirs {
+    left: 6%;
+  }
+  .ours {
+    right: 6%;
+    bottom: 7%;
+  }
+  .wild {
+    right: 8%;
+  }
+  .ally {
+    left: 7%;
+    bottom: 7%;
+  }
+  .start .yellow {
+    font-size: clamp(40px, 7vw, 65px);
+  }
+}
+@media (max-width: 740px) {
+  .grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .game .dock button {
+    padding: 0 0.35em;
+    font-size: clamp(19px, 5.8vw, 26px);
+  }
+  .dock .partner span {
+    display: none;
+  }
+  .game .dock .partner {
+    padding: 0 0.1em;
+    width: var(--unit);
+  }
+  .game .dock .partner .sprite {
+    width: 100%;
+  }
+  .panel header {
+    font-size: 1.07em;
+  }
+  .pager {
+    font-size: 0.88em;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .logo {
+    top: max(17%, 86px);
+    width: 94%;
+  }
+  .game[data-screen="explore"] .full {
+    display: none;
+  }
+  .location {
+    top: calc(var(--unit) + 2 * var(--edge));
+  }
+  .game .location button {
+    height: 38px;
+  }
+  .game .roamer {
+    width: clamp(66px, min(21vw, 11dvh), 124px);
+  }
+  .location {
+    z-index: 90;
+  }
+  .game[data-screen="explore"] .toolbar > div {
+    gap: 6px;
+  }
+  .walker {
+    width: clamp(54px, 16vw, 100px);
+  }
+  .choose {
+    gap: 4dvh;
+  }
+  .choose h1 {
+    width: 84%;
+    font-size: 12vw;
+  }
+  .choose > div {
+    flex-direction: column;
+    align-items: center;
+    gap: 2vh;
+  }
+  .choose button {
+    width: 84%;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 4vw;
+  }
+  .choose .hop {
+    width: min(17dvh, 34vw);
+    flex-shrink: 0;
+  }
+  .choose button > div {
+    font-size: clamp(27px, 8.5vw, 48px);
+  }
+  .reward h1 {
+    font-size: 10.5vw;
+    width: 90%;
+  }
+  .stage {
+    background-size: auto 100%;
+  }
+  .meter {
+    border-width: 3px;
+    padding: 8px 10px 10px;
+    font-size: clamp(18px, 4.5vw, 24px);
+  }
+  .meter strong {
+    font-size: 1.26em;
+  }
+  .meter .type {
+    padding: 0.2em 0.3em;
+    font-size: 11px;
+  }
+  .meter .type svg {
+    display: none;
+  }
+  .meter .track {
+    border-width: 2px;
+    height: 12px;
+  }
+  .theirs,
+  .ours {
+    width: 49%;
+  }
+  .theirs {
+    top: 20%;
+    left: 3%;
+  }
+  .ours {
+    bottom: 10%;
+    right: 3%;
+  }
+  .wild {
+    right: 2.5%;
+    bottom: 39%;
+    width: min(43vw, 26dvh);
+  }
+  .ally {
+    bottom: 11%;
+    left: 2%;
+    width: min(45vw, 28dvh);
+  }
+  .moves {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .game .moves button {
+    min-height: clamp(52px, 8.4dvh, 80px);
+    font-size: clamp(22px, 6.4vw, 32px);
+  }
+  .commands {
+    padding: 0.45em 0.6em 0.68em;
+  }
+}
+@media (max-width: 480px) and (max-height: 730px) {
+  .game .location {
+    top: var(--edge);
+  }
+  .game .location button {
+    font-size: 20px;
+    padding: 0 0.5em;
+  }
+  .game .location > div {
+    font-size: 13px;
+  }
+  .game[data-screen="explore"] .toolbar .question {
+    position: absolute;
+    right: 0;
+    top: 60px;
+  }
+  .game .start .yellow {
+    font-size: 32px;
+  }
+}
+@media (max-width: 360px) {
+  .game .toolbar a span {
+    display: none;
+  }
+  .game .toolbar a {
+    padding: 0;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 6/5) {
+  .game[data-screen="title"] {
+    background-size: 100% 120%;
+    background-position: 50% 92%;
+  }
+  .logo {
+    width: 73%;
+    top: 11%;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .game {
+    --unit: 39px;
+    --edge: 10px;
+    font-size: 22px;
+  }
+  .toolbar .full {
+    display: none;
+  }
+  .game .toolbar a {
+    padding: 0;
+  }
+  .toolbar a span {
+    display: none;
+  }
+  .game .start {
+    bottom: 7%;
+  }
+  .game .start button {
+    font-size: 31px;
+  }
+  .logo {
+    width: 55%;
+    top: 5%;
+  }
+  .choose {
+    padding-top: 7vh;
+    gap: 3vh;
+  }
+  .choose h1 {
+    font-size: 9vh;
+  }
+  .choose .hop {
+    width: 45dvh;
+  }
+  .choose button > div {
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 0.2em;
+    width: 100%;
+    padding: 0.18em 0.2em;
+  }
+  .choose .type {
+    font-size: 13px;
+  }
+  .location {
+    left: 29%;
+  }
+  .game .location button {
+    height: 34px;
+  }
+  .location > div {
+    font-size: 13px;
+  }
+  .game .roamer {
+    width: 17vmin;
+  }
+  .walker {
+    width: 13vmin;
+  }
+  .game .dock button {
+    height: 42px;
+  }
+  .dock .partner span {
+    display: none;
+  }
+  .commands {
+    padding: 0.18em 0.5em 0.48em;
+  }
+  .theirs {
+    left: 13%;
+    top: 9%;
+  }
+  .ours {
+    bottom: 10%;
+    right: 9%;
+  }
+  .theirs,
+  .ours {
+    width: 28%;
+  }
+  .wild {
+    width: 32vmin;
+    right: 22%;
+    bottom: 38%;
+  }
+  .ally {
+    width: 39vmin;
+    bottom: 11%;
+  }
+  .meter {
+    font-size: 18px;
+    padding: 0.4em 0.6em 0.55em;
+    border-width: 3px;
+  }
+  .meter .type {
+    font-size: 12px;
+  }
+  .meter .track {
+    height: 10px;
+    border-width: 2px;
+  }
+  .game .moves button {
+    min-height: 44px;
+  }
+  .moves small {
+    display: none;
+  }
+  .reward .sprite {
+    width: 35vh;
+  }
+  .reward .yellow {
+    font-size: 1.2em;
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4%;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 30px;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+    translate: 10px -18px;
+  }
+}
+@keyframes shine {
+  0%,
+  35%,
+  100% {
+    scale: 0;
+  }
+  15% {
+    scale: 1;
+  }
+}
+@keyframes appear {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+  75% {
+    scale: 1.09;
+  }
+}
+@keyframes lunge {
+  0%,
+  100% {
+    translate: 0;
+  }
+  55% {
+    translate: var(--dash, 19%) var(--rise, -8%);
+  }
+}
+@keyframes ouch {
+  36% {
+    filter: brightness(4);
+    translate: 8% 0;
+  }
+  60% {
+    translate: -6% 0;
+  }
+}
+@keyframes cast {
+  from {
+    left: 29%;
+    bottom: 24%;
+    scale: 0.25;
+  }
+  50% {
+    bottom: var(--arc, 32%);
+    scale: 1;
+  }
+  to {
+    left: 72%;
+    bottom: 45%;
+    scale: 0.35;
+  }
+}
+@keyframes flash {
+  0%,
+  100% {
+    scale: 0;
+  }
+  44% {
+    scale: 1.5;
+  }
+}
+@keyframes throw {
+  from {
+    left: 23%;
+    bottom: 26%;
+    scale: 0.3;
+  }
+  35% {
+    bottom: 65%;
+  }
+  55% {
+    left: 70%;
+    scale: 1;
+  }
+  to {
+    scale: 1.5;
+    rotate: 360deg;
+  }
+}
+@keyframes shrink {
+  0%,
+  55% {
+    scale: 1;
+  }
+  80%,
+  100% {
+    scale: 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    filter: brightness(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sparkles,
+  .burst {
+    display: none;
+  }
+}

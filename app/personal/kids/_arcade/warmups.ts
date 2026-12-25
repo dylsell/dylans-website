@@ -1,9 +1,16 @@
-import type { GameId } from "./catalog";
+import { games, type GameId } from "./catalog";
 
 // Prioritize a game's first instructions and cues that need an immediate response.
 // Keep this independent from the server's full list of possible answers.
 const firstCues: Record<GameId | "hub", string[]> = {
   hub: ["Hi Bradley! Which game should we play today?", "Woof, woof! It’s Nellie! Let’s go play mini golf!"],
+  wildlight: [
+    "Choose your first friend, Bradley!",
+    games.wildlight.hint,
+    "Now throw a star!",
+    "You caught a new friend!",
+    "Let’s explore a new island!",
+  ],
   "pizza-dash": [
     "Left!",
     "Right!",

@@ -100,10 +100,20 @@ test("the arcade has three goals per game and an example for every letter", () =
   assert.equal(starCount(0b101), 2);
 });
 
-test("Pizza Dash adds three stars and shares the picnic snack piece with Cookie Count", () => {
-  assert.equal(gameIds[0], "pizza-dash");
+test("Wildlight leads the adventures and shares the forest piece without moving old pieces", () => {
+  assert.equal(gameIds[0], "wildlight");
+  assert.equal(games.wildlight.type, "Adventure");
+  assert.equal(maxStars, 33);
+  const pieces = (stars: Stars) => picnicPieces.filter((id) => hasPicnicPiece(stars, id));
+  assert.deepEqual(pieces({ wildlight: 1 }), ["forest-run"]);
+  assert.deepEqual(pieces({ wildlight: 7, "forest-run": 3 }), ["forest-run"]);
+  const previous = Object.fromEntries(gameIds.filter((id) => id !== "wildlight").map((id) => [id, 7]));
+  assert.deepEqual(pieces(previous), picnicPieces);
+  assert.deepEqual(pieces({ ...previous, "forest-run": 0, wildlight: 1 }), picnicPieces);
+});
+
+test("Pizza Dash shares the picnic snack piece with Cookie Count", () => {
   assert.equal(games["pizza-dash"].type, "Adventure");
-  assert.equal(maxStars, 30);
   assert.equal(picnicPieces.length, 9);
   const pieces = (stars: Stars) => picnicPieces.filter((id) => hasPicnicPiece(stars, id));
   assert.deepEqual(pieces({ "pizza-dash": 1 }), ["counting"]);
