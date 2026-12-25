@@ -45,7 +45,8 @@ export async function POST(request: Request) {
   for (const [nonce, until] of recent) if (until < now) recent.delete(nonce);
   if (recent.has(id)) return fail(409, "duplicate");
   recent.set(id, ts + 90000);
-  const clean = (value?: string | null) => value?.trim().replace(/^["']|["']$/g, "").replace(/\\[rn]$/g, "").trim();
+  const clean = (value?: string | null) => value?.trim().replace(/(?:\\[rn])+$/g, "").trim()
+    .replace(/^["']|["']$/g, "").replace(/^Bearer\s+/i, "").trim();
   const apiKey = clean(process.env.OPENAI_API_KEY);
   const gatewayKey = clean(process.env.AI_GATEWAY_API_KEY) ||
     (process.env.VERCEL ? request.headers.get("x-vercel-oidc-token") : process.env.VERCEL_OIDC_TOKEN);
@@ -62,10 +63,19 @@ export async function POST(request: Request) {
     "Use friendly fictional characters, fully clothed, no violence, frightening or adult subjects.",
   ].join("\n");
   const signal = AbortSignal.timeout(100000);
-  // Reuse the deployment's existing Gateway identity when available.
-  // A direct key can also serve projects without a Gateway deployment.
-  const direct = !gatewayKey;
-  const key = gatewayKey || apiKey;
+  // Try the website's direct integration first. Only move to the
+  // configured Gateway for an explicit auth or account-level failure.
+  if (apiKey) {
+    const direct = await render(apiKey, true, prompt, signal);
+    if (!gatewayKey || !["credentials", "credits"].includes(direct.headers.get("X-Sticker-Error") ?? "")) return direct;
+    const result = await render(gatewayKey, false, prompt, signal);
+    if (!result.ok) result.headers.set("X-Sticker-Direct", direct.headers.get("X-Sticker-Error") ?? "unavailable");
+    return result;
+  }
+  return render(gatewayKey!, false, prompt, signal);
+}
+
+async function render(key: string, direct: boolean, prompt: string, signal: AbortSignal) {
   const endpoint = direct ? "https://api.openai.com/v1/images/generations" :
     "https://ai-gateway.vercel.sh/v1/images/generations";
   const provider = direct ? "openai" : "gateway";
@@ -88,13 +98,13 @@ export async function POST(request: Request) {
         const reason = [error?.code, error?.type, error?.message].join(" ");
         const status = response.status;
         const failure = (code: string) => Response.json({ code }, { status: 502, headers: {
-          ...headers, "X-Sticker-Service": provider, "X-Sticker-Status": String(status),
+          ...headers, "X-Sticker-Service": provider, "X-Sticker-Status": String(status), "X-Sticker-Error": code,
         } });
         if (/moderation|safety|content[_ ]policy|blocked|refus/i.test(reason)) return fail(422, "safety");
-        if (!direct && (status === 402 || /free[ -]tier|purchase.*credits|paid tier/i.test(reason))) {
+        if (!direct && (status === 402 || /free[ -]tier|paid tier|credit|insufficient_quota|balance/i.test(reason))) {
           return await outline(endpoint, params, prompt, direct);
         }
-        if (/billing|insufficient_quota|credit|balance/i.test(reason) || status === 402) return fail(503, "credits");
+        if (/billing|insufficient_quota|credit|balance/i.test(reason) || status === 402) return failure("credits");
         if (status === 429) return fail(429, "busy");
         if (status === 401) return failure("credentials");
         if (status === 403 && /verif(y|ied|ication)/i.test(reason)) return await outline(endpoint, params, prompt, direct);
@@ -147,7 +157,9 @@ async function outline(endpoint: string, params: RequestInit, prompt: string, di
   if (!response.ok) {
     const message = (await response.json().catch(() => null))?.error?.message ?? "";
     if (/safety|policy|moderation/i.test(message)) return fail(422, "safety");
-    if (response.status === 402 || /balance|billing|credits/i.test(message)) return fail(503, "credits");
+    if (response.status === 402 || /balance|billing|credits/i.test(message)) return Response.json({ code: "credits" }, {
+      status: 503, headers: { ...headers, "X-Sticker-Service": "outline", "X-Sticker-Status": String(response.status) },
+    });
     return Response.json({ code: response.status === 429 ? "busy" : "model" }, { status: 502,
       headers: { ...headers, "X-Sticker-Service": "outline", "X-Sticker-Status": String(response.status) } });
   }
