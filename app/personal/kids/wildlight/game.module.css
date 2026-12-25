@@ -586,10 +586,12 @@
   scale: -1 1;
 }
 .encounter[data-phase="hit"] .ally,
-.encounter[data-phase="reply"] .wild {
+.encounter[data-phase="reply"] .wild,
+.encounter[data-phase="guard"] .wild {
   animation: lunge 0.4s both;
 }
-.encounter[data-phase="reply"] .wild {
+.encounter[data-phase="reply"] .wild,
+.encounter[data-phase="guard"] .wild {
   --dash: -19%;
   --rise: 8%;
 }
@@ -684,6 +686,43 @@
 .game .moves .berry {
   background-color: #13855c;
 }
+.warning {
+  color: #ac2b16;
+}
+.alert {
+  position: absolute;
+  top: -12%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  width: 1em;
+  text-align: center;
+  border-radius: 50%;
+  background: #c62c18;
+  border: 3px solid white;
+  box-shadow: 0 3px var(--night);
+  font-size: clamp(26px, 5vmin, 52px);
+}
+.block {
+  position: absolute;
+  top: 30%;
+  right: 4%;
+  color: #45ebff;
+  font-size: 15vmin;
+  filter: drop-shadow(0 3px var(--night)) drop-shadow(0 0 8px #077fee);
+  animation: flash 0.55s both;
+}
+.block svg {
+  stroke: #1254a4;
+  stroke-width: 1;
+}
+.game .moves .guard {
+  background: #1759b3;
+}
+.guard svg {
+  color: #93f7ff;
+}
+.game .moves .guard,
 .game .moves .yellow:enabled {
   animation: pulse 1.4s infinite;
 }
