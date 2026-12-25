@@ -141,12 +141,13 @@ function Hearts({ n }: { n: number }) {
 export default function PizzaDash() {
   const [ui, set] = useState(initial);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const backup = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof controller> | null>(null);
   const sound = useSound("pizza-dash");
   useInstruction(sound, dashInstructions);
   const { speak, hush, music, muted } = sound;
   useEffect(() => {
-    const c = controller(canvas.current!, set, speak, hush);
+    const c = controller(canvas.current!, backup.current!, set, speak, hush);
     game.current = c;
     return () => {
       game.current = null;
@@ -194,6 +195,7 @@ export default function PizzaDash() {
         tabIndex={playing ? 0 : -1}
         aria-label="Swipe or use arrow keys. Left and right to dodge, up to jump, down to slide."
       />
+      <canvas ref={backup} className={s.track} aria-hidden="true" style={{ pointerEvents: "none" }} />
       {(title || locker || help || ui.screen === "failed") && <div className={s.cover} />}
       {title && (
         <>
@@ -469,7 +471,7 @@ export default function PizzaDash() {
             {ui.screen === "failed" && (
               <>
                 <h2>Time out</h2>
-                <p>The 3D course couldn’t load. Check that your browser supports WebGL 2.</p>
+                <p>The course couldn’t load. Try reopening Pizza Dash in another browser.</p>
                 <button className={s.play} onClick={() => location.reload()}>
                   Try again
                 </button>
