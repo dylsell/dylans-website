@@ -22,6 +22,7 @@ function buildPhrases() {
     "You made it to the summit!",
     "Let’s try again!",
     "Captain Bradley, you are the champion! Lift that cup! Tampa Bay is cheering for you!",
+    "Big hit coming! Tap Guard!",
     "Catch the ball!",
     "So close!",
     "You won the cup, Bradley!",

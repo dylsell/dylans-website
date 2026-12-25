@@ -71,6 +71,7 @@ const glyph = {
   crown: "M1 4h2v2h2v2h2V5h2V2h2v3h2v3h2V6h2V4h2v6h-1v4H2v-4H1ZM2 16h16v2H2Z",
   book: "M4 1h13v13H5v2h12v2H4v-1H2V3h2ZM7 4v2h6V4Z",
   map: "M1 4h2V3h2V2h3v1h3v1h3V3h2V2h3v14h-2v1h-2v1h-3v-1H9v-1H6v1H4v1H1ZM6 5v9h2V5Zm6 1v9h2V6Z",
+  shield: "M8 1h4v1h4v1h3v8h-1v3h-2v2h-2v2h-2v1H8v-1H6v-2H4v-2H2v-3H1V3h3V2h4ZM5 6v5h1v2h2v2h2V5H8v1Z",
   swords:
     "M1 1h4v2h2v2h2v2h2V5h2V3h2V1h4v4h-2v2h-2v2h-2v2h2v1h1v-2h2v3h-1v2h1v1h1v3h-3v-1h-1v-1h-2v1h-3v-2h2v-1h-1v-2H9v2H8v1h2v2H7v-1H5v1H4v1H1v-3h1v-1h1v-2H2v-3h2v2h1v-1h2V9H5V7H3V5H1Z",
   heart: "M3 2h5v2h4V2h5v2h2v7h-2v2h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-2H1V4h2Z",

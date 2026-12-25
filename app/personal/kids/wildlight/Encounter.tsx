@@ -10,6 +10,8 @@ import {
   damage,
   attack,
   counter,
+  canGuard,
+  guard,
   heal,
   isKeeper,
   path,
@@ -51,7 +53,7 @@ function Meter({ id, lv, hp, max }: { id: number; lv: number; hp: number; max: n
   );
 }
 
-type Phase = "idle" | "hit" | "reply" | "healing" | "catch";
+type Phase = "idle" | "hit" | "reply" | "healing" | "guard" | "catch";
 export default function Encounter({
   j,
   id,
@@ -75,6 +77,7 @@ export default function Encounter({
   const busy = phase !== "idle";
   const tired = b.hp === 0;
   const canCatch = ready(b);
+  const warning = !busy && canGuard(b);
   const lv = level(j.partner, j.wins[j.partner]);
   function fight(kind: Attack) {
     if (busy || canCatch) return;
@@ -110,7 +113,11 @@ export default function Encounter({
             return;
           }
         }
-        if (phase === "reply") {
+        if (phase === "reply" && canGuard(b)) {
+          chime(4, 1);
+          speak("Big hit coming! Tap Guard!");
+        }
+        if (phase === "reply" || phase === "guard") {
           say(
             b.hp <= 0
               ? friend.name + " needs a rest."
@@ -139,15 +146,26 @@ export default function Encounter({
           <Meter id={j.partner} lv={lv} hp={b.hp} max={b.max} />
         </div>
         <div className={css.wild}>
-          {isKeeper(id) && (
-            <span className={css.crown}>
-              <Glyph name="crown" />
+          {warning ? (
+            <span className={css.alert} aria-hidden="true">
+              !
             </span>
+          ) : (
+            isKeeper(id) && (
+              <span className={css.crown}>
+                <Glyph name="crown" />
+              </span>
+            )
           )}
           <Sprite id={id} />
         </div>
         <div className={css.ally}>
           <Sprite id={j.partner} />
+          {phase === "guard" && (
+            <span className={css.block}>
+              <Glyph name="shield" />
+            </span>
+          )}
         </div>
         {phase === "catch" && (
           <div className={css.throw}>
@@ -175,7 +193,9 @@ export default function Encounter({
         )}
       </div>
       <div className={css.commands}>
-        <div role="status">{line}</div>
+        <div role="status" className={warning ? css.warning : undefined}>
+          {warning ? "Big hit coming! Guard or attack?" : line}
+        </div>
         {tired && !busy ? (
           <div className={css.moves}>
             <button
@@ -223,20 +243,37 @@ export default function Encounter({
                 Berry<small>{b.berry ? "Heal up" : "Used"}</small>
               </span>
             </button>
-            <button
-              className={css.yellow}
-              disabled={busy || !canCatch}
-              onClick={() => {
-                chime(4, 7, 8, 10);
-                play("catch");
-                say("Go, star!");
-              }}
-            >
-              <Glyph name="star" />
-              <span>
-                Catch<small>{canCatch ? "Ready!" : "Half HP"}</small>
-              </span>
-            </button>
+            {warning ? (
+              <button
+                className={css.guard}
+                onClick={() => {
+                  set(guard(b));
+                  play("guard");
+                  say("Blocked!");
+                  chime(2, 5, 8);
+                }}
+              >
+                <Glyph name="shield" />
+                <span>
+                  Guard<small>Block hit</small>
+                </span>
+              </button>
+            ) : (
+              <button
+                className={css.yellow}
+                disabled={busy || !canCatch}
+                onClick={() => {
+                  chime(4, 7, 8, 10);
+                  play("catch");
+                  say("Go, star!");
+                }}
+              >
+                <Glyph name="star" />
+                <span>
+                  Catch<small>{canCatch ? "Ready!" : "Half HP"}</small>
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>

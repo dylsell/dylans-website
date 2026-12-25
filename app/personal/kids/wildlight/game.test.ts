@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   attack,
+  canGuard,
+  guard,
   capture,
   count,
   counter,
@@ -28,7 +30,7 @@ import { species } from "./species";
 function befriend(j: Journey, id: number) {
   let b = meet(j, id);
   for (let i = 0; i < 10 && !ready(b); i++) {
-    b = counter(attack(b, b.charged ? "burst" : "strike"));
+    b = canGuard(b) ? guard(b) : counter(attack(b, b.charged ? "burst" : "strike"));
     assert.ok(b.hp > 0, `${species[j.partner].name} lost to ${species[id].name}`);
     if (b.hp < b.max / 2) b = heal(b);
   }
@@ -160,4 +162,60 @@ test("missing, damaged and inconsistent saves are ignored", () => {
   ]) {
     assert.equal(readSave(JSON.stringify({ ...start(0), ...patch })), null);
   }
+});
+
+test("training does not skip a battle and later islands reward special moves", () => {
+  const j = start(0);
+  assert.equal(meet(j, 2).wildMax, 90);
+  const two = befriend(j, 1);
+  assert.equal(meet(two, 2).wildMax, 90);
+  const three = befriend(two, 2);
+  assert.ok(meet(three, 3).wildMax > 90);
+  const veteran = { ...three, wins: { ...three.wins, 0: 100 } };
+  for (const wild of species.keys()) {
+    let b = attack(meet(veteran, wild), "strike");
+    assert.equal(ready(b), false);
+    if (isKeeper(wild)) {
+      const warning = counter(b);
+      const hit = counter(attack(warning, "strike"));
+      assert.ok(warning.hp - hit.hp >= Math.floor(b.max * 0.48));
+      b = attack(hit, "strike");
+      assert.equal(ready(b), false);
+    }
+  }
+  const charged = counter(attack(meet(three, 5), "strike"));
+  assert.equal(ready(attack(charged, "strike")), false);
+  assert.equal(ready(attack(charged, "burst")), true);
+});
+
+test("keepers warn before a big hit, Guard blocks it and a berry does not skip it", () => {
+  const j = start(0);
+  const b = meet(j, keeper(0));
+  assert.equal(guard(b), b);
+  assert.equal(canGuard(counter(attack(meet(j, 1), "strike"))), false);
+  const warning = counter(attack(b, "strike"));
+  assert.equal(canGuard(warning), true);
+  assert.equal(canGuard(heal(warning)), true);
+  const hit = counter(attack(warning, "strike"));
+  assert.ok(warning.hp - hit.hp >= 2 * (b.hp - warning.hp));
+  assert.equal(counter(attack(hit, "strike")).hp, 0);
+  const blocked = guard(warning);
+  assert.deepEqual(blocked, { ...warning, turn: 2 });
+  assert.equal(blocked.charged, true);
+  assert.equal(guard(blocked), blocked);
+  const normal = counter(attack(blocked, "strike"));
+  assert.equal(blocked.hp - normal.hp, b.hp - warning.hp);
+  assert.equal(canGuard(counter(attack(normal, "strike"))), true);
+});
+
+test("a strong elemental finish can beat the keeper to the punch", () => {
+  const j = start(2);
+  const strong = meet({ ...j, wins: { 2: 20 } }, keeper(2));
+  const warning = counter(attack(strong, "strike"));
+  assert.equal(canGuard(warning), true);
+  const finish = attack(warning, "burst");
+  assert.ok(ready(finish));
+  assert.equal(counter(finish), finish);
+  assert.equal(canGuard(finish), false);
+  assert.equal(attack(finish, "strike"), finish);
 });

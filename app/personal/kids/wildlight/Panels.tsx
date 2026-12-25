@@ -173,7 +173,8 @@ export function Help({ sound, close, saved }: { sound: Sound; close: () => void;
         </p>
         <p>
           <Glyph name="crown" />
-          Find four friends on each island. Catch the crowned keeper to open the next island.
+          Find four friends to meet the keeper. Block its big hits with Guard. Catch it to open the next
+          island.
         </p>
         <p>
           {saved

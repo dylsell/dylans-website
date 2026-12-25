@@ -118,27 +118,53 @@ export type Battle = {
 export function meet(j: Journey, wild: number): Battle {
   const friend = j.partner;
   const max = 78 + level(friend, j.wins[friend]) * 6;
-  const wildMax = (isKeeper(wild) ? 156 : 80) + level(wild) * 5;
+  const island = habitat(wild);
+  // Ease into the first two catches, then pace encounters by island.
+  const wildMax = isKeeper(wild)
+    ? 220 + island * 56
+    : island === 0 && team(j).length < 3
+      ? 90
+      : 144 + island * 36;
   return { wild, friend, max, hp: max, wildMax, wildHp: wildMax, berry: true, turn: 0, charged: false };
 }
 export const ready = (b: Battle) => b.wildHp * 2 <= b.wildMax;
 export type Attack = "strike" | "burst";
 
 export function damage(b: Battle, attack: Attack) {
-  const base = 24 + Math.round((b.max - 78) / 2);
-  // Keep the keepers a two-turn challenge, even for a veteran partner.
-  if (attack === "strike") return isKeeper(b.wild) ? Math.min(base, Math.floor(b.wildMax * 0.33)) : base;
+  // A strong partner still benefits from leveling, but can’t skip the
+  // counterattack. Keepers withstand three plain strikes even at level 30.
+  const limit = isKeeper(b.wild) ? Math.floor((b.wildMax - 1) / 6) : Math.floor(b.wildMax / 3);
+  const base = Math.min(limit, 24 + Math.round((b.max - 78) / 2));
+  if (attack === "strike") return base;
   return Math.round(base * 1.7 * power(b.friend, b.wild));
 }
 export function attack(b: Battle, kind: Attack): Battle {
-  if (b.hp <= 0 || (kind === "burst" && !b.charged)) return b;
+  if (b.hp <= 0 || ready(b) || (kind === "burst" && !b.charged)) return b;
   // A tired creature waits to be caught, so Bradley can't knock it out by accident.
   const wildHp = Math.max(1, b.wildHp - damage(b, kind));
   return { ...b, wildHp, charged: kind === "strike", turn: b.turn + 1 };
 }
+
+function bigHit(wild: number, turn: number) {
+  return isKeeper(wild) && turn % 3 === 2;
+}
+
+export function canGuard(b: Battle) {
+  return b.hp > 0 && !ready(b) && bigHit(b.wild, b.turn + 1);
+}
+
+// Guard spends the turn without losing the special move. A berry doesn't
+// advance the turn, so the warning remains until an attack or a block.
+export function guard(b: Battle): Battle {
+  return canGuard(b) ? { ...b, turn: b.turn + 1 } : b;
+}
+
 export function counter(b: Battle): Battle {
   if (ready(b)) return b;
-  const hit = Math.round((11 + level(b.wild) * 2 + (isKeeper(b.wild) ? 5 : 0)) * power(b.wild, b.friend));
+  const base = 11 + level(b.wild) * 2 + (isKeeper(b.wild) ? 5 : 0);
+  // Even a veteran partner needs to watch for a keeper's warning.
+  const strength = bigHit(b.wild, b.turn) ? Math.max(base * 2.25, b.max * 0.6) : base;
+  const hit = Math.round(strength * power(b.wild, b.friend));
   return { ...b, hp: Math.max(0, b.hp - hit) };
 }
 export function heal(b: Battle): Battle {
