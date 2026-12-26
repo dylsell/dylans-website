@@ -1,83 +1,161 @@
-import { commands, type Command } from "./flight";
+import type { Model } from "vosk-browser";
+import { commands, grammar, type Command } from "./flight";
 
-type Result = { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> };
-interface Recognition {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onstart: () => void;
-  onend: () => void;
-  onerror: (event: { error: string }) => void;
-  onresult: (event: Result) => void;
-  start(): void;
-  abort(): void;
-}
-type Engine = new () => Recognition;
-export function listen(status: (s: string) => void, send: (c: Command) => void) {
-  const browser = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine };
-  const Engine = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
-  if (!Engine) {
-    status("Try Chrome for voice or tap the buttons.");
-    return;
-  }
-  const mic = new Engine();
-  mic.lang = "en-US";
-  mic.continuous = true;
-  mic.interimResults = true;
-  let active = true,
-    timer = 0,
-    failures = 0;
-  const stop = () => {
+export type MicState = {
+  stage: "off" | "connecting" | "loading" | "ready";
+  message?: string;
+  inputs?: MediaDeviceInfo[];
+  device?: string;
+};
+
+export function listen(
+  device: string,
+  status: (state: MicState) => void,
+  send: (c: Command) => void,
+  level: (value: number) => void,
+  retry: () => void,
+) {
+  let active = true;
+  let model: Model | undefined;
+  let stream: MediaStream | undefined;
+  let context: AudioContext | undefined;
+  let node: AudioWorkletNode | undefined;
+  let timeout = 0;
+  function stop() {
+    if (!active) return;
     active = false;
-    clearTimeout(timer);
-    mic.abort();
-  };
+    clearTimeout(timeout);
+    node?.port.close();
+    node?.disconnect();
+    stream?.getTracks().forEach((track) => track.stop());
+    void context?.close();
+    model?.terminate();
+  }
   function fail(message: string) {
+    if (!active) return;
     stop();
-    status(message);
+    status({ stage: "off", message });
   }
-  // Interim transcripts often repeat the same words on every update.
-  const handled = new Map<number, number>();
-  mic.onresult = (e) => {
+  async function start() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode)
+      return fail("Open this page in an up-to-date browser to use the mic.");
+    status({ stage: "connecting" });
+    context = new AudioContext();
+    const resume = context.resume();
+    const capture = navigator.mediaDevices
+      .getUserMedia({
+        audio: {
+          deviceId: device ? { exact: device } : undefined,
+          channelCount: 1,
+          noiseSuppression: true,
+          echoCancellation: true,
+          autoGainControl: true,
+        },
+      })
+      .then((input) => {
+        if (!active) input.getTracks().forEach((track) => track.stop());
+        else stream = input;
+        return input;
+      });
+    const [input] = await Promise.all([capture, resume]);
     if (!active) return;
-    failures = 0;
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const result = e.results[i];
-      const actions = commands(result[0].transcript);
-      if (!result.isFinal && actions.at(-1) === "Go") actions.pop();
-      const count = handled.get(i) ?? 0;
-      actions.slice(count).forEach(send);
-      if (result.isFinal) handled.delete(i);
-      else handled.set(i, Math.max(count, actions.length));
-    }
-  };
-  mic.onerror = ({ error }) => {
-    if (!active || error === "no-speech") return;
-    fail(
-      error.includes("allowed")
-        ? "Allow microphone access, then try again."
-        : error === "audio-capture"
-          ? "Check your headset mic."
-          : "Voice unavailable. Check your connection or tap to fly.",
+    const track = input.getAudioTracks()[0];
+    track.onended = () => fail("Mic disconnected. Reconnect it and tap Use mic.");
+    status({ stage: "loading" });
+    timeout = window.setTimeout(
+      () => fail("Voice controls didn’t load. Check your connection and retry."),
+      90000,
     );
-  };
-  mic.onstart = () => {
-    if (active) status("Listening");
-  };
-  function start() {
-    handled.clear();
-    status("Connecting…");
-    try {
-      mic.start();
-    } catch {
-      fail("Mic unavailable. Tap to fly.");
-    }
-  }
-  mic.onend = () => {
+    const [vosk, devices] = await Promise.all([
+      import("vosk-browser"),
+      navigator.mediaDevices.enumerateDevices(),
+      context.audioWorklet.addModule("/arcade/flight-input.js"),
+    ]);
     if (!active) return;
-    if (++failures > 5) return fail("Mic resting. Tap to listen again.");
-    timer = window.setTimeout(start, 300);
-  };
-  start();
+    model = new vosk.Model(new URL("/arcade/voice-en-015.tar.gz", location.href).href, -1);
+    const error = () => fail("Couldn’t start voice controls. Reload and try again.");
+    model.on("error", error);
+    const decoder = model;
+    const audio = context;
+    model.on("load", (event) => {
+      if (!active) return;
+      if (event.event !== "load" || !event.result) return error();
+      try {
+        const recognizer = new decoder.KaldiRecognizer(audio.sampleRate, grammar);
+        recognizer.on("error", error);
+        const decode = commandStream(
+          (action) => {
+            if (active) send(action);
+          },
+          () => {
+            if (active) retry();
+          },
+        );
+        recognizer.on("partialresult", (e) => {
+          if (e.event === "partialresult") decode(e.result.partial, false);
+        });
+        recognizer.on("result", (e) => {
+          if (e.event === "result") decode(e.result.text, true);
+        });
+        node = new AudioWorkletNode(audio, "flight-input");
+        let ready = false;
+        let detected = false;
+        clearTimeout(timeout);
+        timeout = window.setTimeout(() => fail("No mic audio. Check the headset and try again."), 5000);
+        const readyState: MicState = {
+          stage: "ready",
+          inputs: devices.filter((d) => d.kind === "audioinput"),
+          device: track.getSettings().deviceId,
+        };
+        node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
+          if (!active) return;
+          if (!ready) {
+            ready = true;
+            clearTimeout(timeout);
+            status(readyState);
+            timeout = window.setTimeout(
+              () => status({ ...readyState, message: "No sound yet. Check mute or choose another mic." }),
+              5000,
+            );
+          }
+          let energy = 0;
+          for (const sample of data) energy += sample * sample;
+          const volume = Math.min(1, Math.sqrt(energy / data.length) * 10);
+          level(volume);
+          if (!detected && volume > 0.025) {
+            detected = true;
+            clearTimeout(timeout);
+            status(readyState);
+          }
+          recognizer.acceptWaveformFloat(data, audio.sampleRate);
+        };
+        audio.createMediaStreamSource(input).connect(node).connect(audio.destination);
+      } catch {
+        error();
+      }
+    });
+  }
+  start().catch((e) =>
+    fail(
+      e.name === "NotAllowedError"
+        ? "Allow microphone access in site settings and try again."
+        : "Check your microphone and try again.",
+    ),
+  );
   return stop;
+}
+
+export function commandStream(send: (action: Command) => void, retry: () => void) {
+  // React to partial speech once, even when the engine repeats it in the final result.
+  let handled = 0;
+  const decode = (text: string, final: boolean) => {
+    const actions = commands(text);
+    if (!final && actions.at(-1) === "Go") actions.pop();
+    for (const action of actions.slice(handled)) {
+      send(action);
+    }
+    if (final && !handled && !actions.length && text) retry();
+    handled = final ? 0 : Math.max(handled, actions.length);
+  };
+  return decode;
 }

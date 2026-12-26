@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { earnStars, home } from "../_arcade/catalog";
 import { controls, flight, heights, steer, tick, type Command } from "./flight";
-import { listen } from "./radio";
+import { listen, type MicState } from "./radio";
 import { paint } from "./sky";
 import { useSound } from "../_arcade/sound";
 import "./sky.css";
@@ -23,14 +23,15 @@ export default function SkySplash() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef(flight());
   const [hud, setHud] = useState(flight);
-  const [radio, setRadio] = useState("");
+  const [radio, setRadio] = useState<MicState>({ stage: "off" });
+  const meter = useRef<HTMLMeterElement>(null);
   const [heard, setHeard] = useState("");
   const stop = useRef<() => void>(undefined);
-  const active = radio === "Listening" || radio === "Connecting…";
+  const active = radio.stage !== "off";
   const mute = useCallback(() => {
     stop.current?.();
     stop.current = undefined;
-    setRadio("");
+    setRadio({ stage: "off" });
     setHeard("");
   }, []);
   const command = useCallback(
@@ -44,13 +45,21 @@ export default function SkySplash() {
     },
     [mute, chime],
   );
-  function toggle() {
+  function toggle(device = "") {
     mute();
-    if (!active)
-      stop.current = listen(setRadio, (c) => {
-        setHeard(c);
-        command(c);
-      });
+    if (!active || device)
+      stop.current = listen(
+        device,
+        setRadio,
+        (c) => {
+          setHeard(c);
+          command(c);
+        },
+        (value) => {
+          if (meter.current) meter.current.value = value;
+        },
+        () => setHeard("Try again"),
+      );
   }
   useEffect(() => {
     const el = canvas.current!;
@@ -83,6 +92,7 @@ export default function SkySplash() {
     }
     id = requestAnimationFrame(frame);
     function key(e: KeyboardEvent) {
+      if (e.target instanceof HTMLSelectElement) return;
       if (!keys[e.key] || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (
         (e.key === "Enter" || e.key === " ") &&
@@ -129,7 +139,7 @@ export default function SkySplash() {
           ‹ Arcade
         </Link>
         <span>★ {hud.saved} / 5</span>
-        <button onClick={toggle} aria-pressed={active}>
+        <button onClick={() => toggle()} aria-pressed={active}>
           <svg width="18" height="23" viewBox="0 0 18 24" fill="currentColor">
             <rect x="5" y="1" width="8" height="14" rx="4" />
             <path
@@ -139,7 +149,7 @@ export default function SkySplash() {
               fill="none"
             />
           </svg>
-          {active ? radio : "Use mic"}
+          {radio.stage === "ready" ? "Mic on" : active ? "Cancel" : "Use mic"}
         </button>
         {playing && (
           <button onClick={() => command("Pause")} aria-label="Pause">
@@ -151,22 +161,45 @@ export default function SkySplash() {
         <h1>{practice ? "Sky Splash" : playing ? cue : won ? "You did it, Bradley!" : "Paused"}</h1>
         {!playing && (
           <button className="launch" onClick={() => command("Go")}>
-            {practice ? (active ? "Say “Go” or tap" : "Take off") : won ? "Fly again" : "Resume"} ▶
+            {practice
+              ? radio.stage === "ready"
+                ? "Say “Go” or tap"
+                : "Take off"
+              : won
+                ? "Fly again"
+                : "Resume"}{" "}
+            ▶
           </button>
         )}
-        {practice && (
-          <p>
-            {active
-              ? "Practice any word below!"
-              : "Tap Use mic to talk. Your browser may process voice online."}
+        {practice && !active && !radio.message && <p>Tap Use mic to talk. Speech stays on this device.</p>}
+        {radio.stage === "connecting" && <p>Allow microphone access to start.</p>}
+        {radio.stage === "loading" && <p>Loading voice controls… 40 MB on first use.</p>}
+        {radio.message && <p>{radio.message}</p>}
+        {radio.stage === "ready" && (
+          <p className="micPanel">
+            <select aria-label="Microphone" value={radio.device} onChange={(e) => toggle(e.target.value)}>
+              {radio.inputs?.map((d, i) => (
+                <option key={d.deviceId} value={d.deviceId}>
+                  {d.label || "Mic " + (i + 1)}
+                </option>
+              ))}
+            </select>
+            <meter aria-label="Mic level" ref={meter} min="0" max="1" />
           </p>
         )}
-        {radio && !active && <p>{radio}</p>}
       </section>
       <footer>
         <div>
           <span>{["Low", "Middle", "High"][hud.height + 1]}</span>
-          <b>{active && heard ? "Heard “" + heard + "”" : active ? "Say or tap" : "Tap to fly"}</b>
+          <b>
+            {heard === "Try again"
+              ? heard
+              : active && heard
+                ? "Heard “" + heard + "”"
+                : active
+                  ? "Say or tap"
+                  : "Tap to fly"}
+          </b>
           <span>{hud.speed * 100} mph</span>
         </div>
         <nav>
